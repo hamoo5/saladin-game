@@ -75,7 +75,7 @@ begin
  insert into public.battle_reports(attacker_id,defender_id,battle_type,attacker_name,defender_name,result,attacker_power,defender_power,loot)
  values(v_user,p_target_user_id,'pvp',a.commander_name,d.kingdom_name,case when won then 'victory' else 'defeat' end,ap,dp,
  jsonb_build_object('gold',loot_gold,'wheat',loot_wheat,'wood',loot_wood));
- return jsonb_build_object('won',won,'attacker_power',ap,'defender_power',dp,
+ return jsonb_build_object('won',won,'attacker_power',ap,'defender_power',dp,'loot',
  jsonb_build_object('gold',loot_gold,'wheat',loot_wheat,'wood',loot_wood));
 end; $$;
 
