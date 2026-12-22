@@ -1,0 +1,1 @@
+window.SALADIN_SUPABASE={url:"https://mhdmqauyfaphletwtinc.supabase.co",anonKey:"sb_publishable_UCljAROVMyL3txrDaoSjMQ_nyUiXAOA"};
