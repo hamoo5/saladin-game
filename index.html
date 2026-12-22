@@ -18,7 +18,7 @@
 @media(max-width:480px){.world-grid{grid-template-columns:1fr}.tabs{gap:2px}.tabs button{padding:9px 9px;font-size:12px}}
 </style></head><body><div class="app">
 <header class="top"><div class="brand">⚔ قائد الحملة<small>صلاح الدين الأيوبي</small></div><span class="online">● عالم اللعبة</span></header>
-<section id="auth" class="auth hidden"><h2>أنشئ مملكتك</h2><p>اسم القائد والمملكة سيظهران في عالم الحملة لاحقاً.</p><label>اسم القائد</label><input id="commander" maxlength="24" placeholder="مثال: فارس الشام"><label>اسم المملكة</label><input id="kingdom" maxlength="32" placeholder="مثال: مملكة النور"><button class="btn gold" id="create">إنشاء المملكة</button><div class="error" id="error"></div></section>
+<section id="auth" class="auth hidden"><h2>أنشئ مملكتك</h2><p>ابدأ كضيف دون كلمة مرور. إذا لم يتم تسجيل الدخول، فعّل Anonymous Sign-ins من إعدادات Authentication في مشروع Supabase.</p><label>اسم القائد</label><input id="commander" maxlength="24" placeholder="مثال: فارس الشام"><label>اسم المملكة</label><input id="kingdom" maxlength="32" placeholder="مثال: مملكة النور"><button class="btn gold" id="create">إنشاء المملكة</button><div class="error" id="error"></div></section>
 <main id="game" class="hidden">
 <section class="resources"><div class="res"><small>◆ الذهب</small><b id="gold">0</b></div><div class="res"><small>❖ القمح</small><b id="wheat">0</b></div><div class="res"><small>▰ الخشب</small><b id="wood">0</b></div><div class="res"><small>⚔ قوة الجيش</small><b id="power">0</b></div></section>
 <section class="hero"><div><small>مملكة تحت رايتك</small><h1 id="welcome">يا قائد الحملة</h1><p id="kingdomName"></p><div id="level">المستوى 1</div><div class="xp"><i id="xpbar" style="width:0%"></i></div></div><div class="castle">🏰</div></section>
