@@ -107,6 +107,38 @@ html,body{height:100%;overflow:hidden;background:#15251d}
 }
 @media(max-width:360px){.building-actions{grid-template-columns:1fr}.building-tile{min-height:72px;flex-direction:row;gap:9px}.building-tile .emoji{font-size:27px;margin:0}}
 @media(prefers-reduced-motion:reduce){.city-modal[open],.building-tile{animation:none;transition:none}}
+</style>
+<style id="world-map-overhaul">
+#worldMapModal{width:min(920px,calc(100% - 18px));max-width:920px;max-height:94dvh}
+#worldMapModal .modal-body{max-height:calc(94dvh - 68px);padding:14px;overflow:auto}
+.world-modal-body>p{margin:2px 0 10px;line-height:1.7}
+.world-map-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.world-map-legend{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:800;color:#5d523c}
+.world-map-legend span{background:#fff8e7;border:1px solid #d8c79d;border-radius:9px;padding:6px 8px}
+.world-map-zoom{display:flex;gap:6px}
+.world-map-zoom button{border:1px solid #b7954c;border-radius:9px;background:#173b2b;color:#fff1c8;padding:7px 12px;font:inherit;font-weight:900;min-height:38px}
+.map-wrap{height:min(54dvh,510px);min-height:260px;border:2px solid #9c783e;border-radius:15px;overflow:hidden;background:#c8b47d;box-shadow:inset 0 0 20px #59422255}
+#worldMapCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+#worldMapCanvas:active{cursor:grabbing}
+.world-target-panel,.world-marches-panel,.world-players-panel{margin-top:13px;padding:11px;background:#f8efd9;border:1px solid #d9c79d;border-radius:14px}
+.world-target-panel .heading,.world-marches-panel .heading,.world-players-panel .heading{margin-bottom:8px}
+.world-target-panel h3,.world-marches-panel h3,.world-players-panel h3{font-size:14px;margin:0;color:#23402d}
+.march-formation{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0 8px}
+.march-formation label{font-size:11px;font-weight:900;color:#5b4d34;min-width:0}
+.march-formation input,.march-formation select{display:block;width:100%;min-width:0;margin-top:4px;padding:9px 7px;border:1px solid #cdbb8c;border-radius:9px;background:#fffdf6;font:inherit;color:#263629}
+.march-formation input{font-weight:800}
+#selectedWorldPlayer .tribe-card{margin:0;background:#fffaf0}
+#selectedWorldPlayer .modal-actions{margin-top:10px}
+#selectedWorldPlayer .modal-actions button{min-height:42px}
+#worldMarchList{display:grid;gap:8px}
+.march-card{display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:center;padding:10px;border:1px solid #d8c79e;background:#fffaf0;border-radius:11px}
+.march-card b{display:block;font-size:12px;color:#25402d}
+.march-card small{display:block;font-size:10px;color:#806d48;margin-top:3px}
+.march-card>strong{font-size:18px;color:#8c6426;font-variant-numeric:tabular-nums}
+.march-progress{grid-column:1/-1;height:8px;background:#e1d6b9;border-radius:99px;overflow:hidden}
+.march-progress span{display:block;height:100%;background:linear-gradient(90deg,#4d9a5b,#e0b743);border-radius:99px;transition:width .5s linear}
+.world-players-panel .world-player{background:#fffaf0}
+@media(max-width:520px){#worldMapModal{max-height:94dvh;border-radius:22px 22px 0 0}#worldMapModal .modal-body{max-height:calc(94dvh - 66px);padding:11px 9px calc(16px + env(safe-area-inset-bottom))}.map-wrap{height:42dvh;min-height:230px}.world-map-tools{align-items:flex-start}.world-map-legend{gap:5px}.world-map-legend span{font-size:10px;padding:5px 6px}.march-formation{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map-zoom button{padding:6px 10px}}
 </style></head><body><div class="app">
 <header class="top"><div class="brand" id="brandTitle" role="button" style="cursor:pointer">⚔ قائد الحملة<small>صلاح الدين الأيوبي</small></div><div class="top-actions"><button id="openStore" type="button">🛒 المتجر</button><span class="online">● عالم اللعبة</span><button id="accountAction" class="hidden">بدء مملكة جديدة</button></div></header>
 <section id="auth" class="auth hidden"><h2>أنشئ مملكتك</h2><p class="auth-note" id="authNote">لا توجد مملكة مرتبطة بجلسة هذا المتصفح. اكتب اسم القائد والمملكة لبدء اللعب.</p><label>اسم القائد</label><input id="commander" maxlength="24" placeholder="مثال: فارس الشام"><label>اسم المملكة</label><input id="kingdom" maxlength="32" placeholder="مثال: مملكة النور"><button class="btn gold" id="create">إنشاء المملكة</button><div class="error" id="error"></div></section>
@@ -141,19 +173,16 @@ html,body{height:100%;overflow:hidden;background:#15251d}
 <nav class="tabs hidden" id="tabs"><button class="active" data-tab="castleTab">الحملة</button><button data-tab="armyTab">القادة</button><button data-tab="alliesTab">القبيلة</button><button data-tab="worldTab">العالم</button></nav>
 
 <dialog class="city-modal" id="buildingModal"><div class="modal-head"><h2 id="buildingTitle">مبنى المملكة</h2><button class="modal-close" data-close="buildingModal">×</button></div><div class="modal-body"><p id="buildingInfo"></p><div id="buildingJobStatus" class="building-job-status hidden" aria-live="polite"></div><div id="buildingActions" class="building-actions"></div></div></dialog>
-<dialog class="city-modal" id="worldMapModal"><div class="modal-head"><h2>🗺️ خريطة العالم</h2><button class="modal-close" data-close="worldMapModal">×</button></div><div class="modal-body"><p class="muted">ممالك اللاعبين الحقيقيين في عالمك. اختر قلعة لعرض خياراتها.</p><div class="shield-controls"><p id="shieldStatus">قلعتك غير محمية حالياً.</p><button class="btn gold" id="claimDailyShield">🎁 استلام درع يومي · ساعتان</button></div> <section class="boss-raid">
-  <h3>🐲 زعيم الغزاة · حارس الحصن المنيع</h3>
-  <p>كل قادة العالم يواجهون نفس الزعيم. أرسل جيشك وساهم في إسقاط الحصن!</p>
-  <canvas id="bossCanvas" class="boss-arena" width="900" height="230"></canvas>
-  <div class="boss-meta"><span id="bossName">حارس الحصن المنيع</span><span id="bossCycle">الغارة رقم 1</span></div>
-  <div class="boss-health"><span id="bossHealthFill"></span></div>
-  <div class="boss-meta"><span>الصحة المشتركة</span><span id="bossHpText">500,000 / 500,000</span></div>
-  <button class="boss-attack" id="bossAttack">⚔️ أرسل الجيش للهجوم</button>
-  <p>إجمالي ضررك في هذه الغارة: <b id="bossMyDamage">0</b></p>
-  <div class="boss-leaderboard"><h4>🏆 لوحة شرف أبطال الغارة</h4><div id="bossLeaderboard"><p class="empty-state">جارٍ تحميل سجل الأبطال...</p></div></div>
- </section>
-<div class="map-wrap"><canvas id="worldMapCanvas" width="900" height="620"></canvas></div><div id="worldPlayerList" class="world-player-list"></div><div id="selectedWorldPlayer"></div></div></dialog>
-<dialog class="city-modal" id="campaignModal"><div class="modal-head"><h2>⚔️ الحملة التاريخية</h2><button class="modal-close" data-close="campaignModal">×</button></div><div class="modal-body"><h3 id="hudStageName"></h3><p id="hudStageDesc" class="muted"></p><p>قوة العدو: <b id="hudEnemy"></b></p><div class="modal-actions"><button class="btn gold" id="hudScout">استطلاع العدو</button><button class="btn" id="hudBattle">بدء المعركة</button></div><p id="hudCampaignHint" class="muted"></p></div></dialog>
+<dialog class="city-modal" id="worldMapModal"><div class="modal-head"><h2>🗺️ خريطة العالم الحي</h2><button class="modal-close" data-close="worldMapModal">×</button></div><div class="modal-body world-modal-body">
+<p class="muted">اسحب الخريطة للتحرك، واستخدم إصبعين للتكبير والتصغير. اضغط على القلاع ومواقع الموارد ومعسكرات الأعداء لإرسال الفيالق.</p>
+<div class="shield-controls"><p id="shieldStatus">قلعتك غير محمية حالياً.</p><button class="btn gold" id="claimDailyShield">🎁 استلام درع يومي · ساعتان</button></div>
+<div class="world-map-tools"><div class="world-map-legend"><span>🏰 قلاع اللاعبين</span><span>◆ ذهب</span><span>🌾 قمح</span><span>🌲 أخشاب</span><span>⚔️ قطاع طرق</span></div><div class="world-map-zoom"><button type="button" id="worldZoomIn" aria-label="تكبير">＋</button><button type="button" id="worldZoomOut" aria-label="تصغير">−</button><button type="button" id="worldCenter">إعادة التوسيط</button></div></div>
+<div class="map-wrap"><canvas id="worldMapCanvas" width="1600" height="1000" aria-label="خريطة العالم التفاعلية"></canvas></div>
+<section class="world-target-panel"><div class="heading"><h3>📍 الهدف المحدد</h3><small class="muted">اختر موقعاً على الخريطة</small></div><div id="selectedWorldPlayer"><p class="empty-state">اضغط على منجم أو حقل أو معسكر أو قلعة لاعب لفتح أوامرها.</p></div></section>
+<section class="world-marches-panel"><div class="heading"><h3>🚩 فيالقي المتحركة</h3><small class="muted">توقيت السيرفر</small></div><div id="worldMarchList"><p class="empty-state">لا توجد فيالق متحركة حالياً.</p></div></section>
+<section class="world-players-panel"><div class="heading"><h3>🏰 قلاع اللاعبين</h3><small class="muted">الممالك الحقيقية المسجلة</small></div><div id="worldPlayerList" class="world-player-list"></div></section>
+<section class="boss-raid"><h3>🐲 زعيم الغزاة · حارس الحصن المنيع</h3><p>كل قادة العالم يواجهون نفس الزعيم. أرسل جيشك وساهم في إسقاط الحصن!</p><canvas id="bossCanvas" class="boss-arena" width="900" height="230"></canvas><div class="boss-meta"><span id="bossName">حارس الحصن المنيع</span><span id="bossCycle">الغارة رقم 1</span></div><div class="boss-health"><span id="bossHealthFill"></span></div><div class="boss-meta"><span>الصحة المشتركة</span><span id="bossHpText">500,000 / 500,000</span></div><button class="boss-attack" id="bossAttack">⚔️ أرسل الجيش للهجوم</button><p>إجمالي ضررك في هذه الغارة: <b id="bossMyDamage">0</b></p><div class="boss-leaderboard"><h4>🏆 لوحة شرف أبطال الغارة</h4><div id="bossLeaderboard"><p class="empty-state">جارٍ تحميل سجل الأبطال...</p></div></div></section>
+</div></dialog><dialog class="city-modal" id="campaignModal"><div class="modal-head"><h2>⚔️ الحملة التاريخية</h2><button class="modal-close" data-close="campaignModal">×</button></div><div class="modal-body"><h3 id="hudStageName"></h3><p id="hudStageDesc" class="muted"></p><p>قوة العدو: <b id="hudEnemy"></b></p><div class="modal-actions"><button class="btn gold" id="hudScout">استطلاع العدو</button><button class="btn" id="hudBattle">بدء المعركة</button></div><p id="hudCampaignHint" class="muted"></p></div></dialog>
 <dialog class="city-modal" id="tribeModal"><div class="modal-head"><h2>🛡️ القبائل والتحالفات</h2><button class="modal-close" data-close="tribeModal">×</button></div><div class="modal-body"><p class="muted">انضم إلى تحالف في إقليمك، ساهم في خزينة القبيلة، وارفع مستوى التحالف ومكافأة قوته.</p><div class="modal-actions"><button class="btn gold" id="hudCreateTribe">تأسيس قبيلة</button><button class="btn ghost" id="hudRefreshTribes">تحديث القبائل</button></div><div id="hudTribesList"></div><h3>🏆 أقوى قبائل العالم</h3><div id="hudTribeRankList"></div><div id="tribeRankList" class="hidden"></div></div></dialog>
 <dialog class="city-modal" id="createTribeModal"><div class="modal-head"><h2>🏰 تأسيس قبيلة</h2><button class="modal-close" data-close="createTribeModal">×</button></div><div class="modal-body"><label>اسم القبيلة</label><input id="newTribeName" maxlength="28" placeholder="اسم من 3 إلى 28 حرفاً" style="width:100%;padding:12px;border:1px solid #c7a76a;border-radius:10px;font:inherit;margin:8px 0 14px"><label>شعار القبيلة</label><select id="newTribeEmblem" style="width:100%;padding:12px;border:1px solid #c7a76a;border-radius:10px;font:inherit;margin:8px 0"><option value="🛡️">🛡️ الدرع</option><option value="⚔️">⚔️ السيفان</option><option value="🦅">🦅 النسر</option><option value="🐺">🐺 الذئب</option><option value="🦁">🦁 الأسد</option><option value="☀️">☀️ الشمس</option><option value="🌙">🌙 الهلال</option><option value="🏹">🏹 القوس</option></select><button class="btn gold" id="confirmCreateTribe">إنشاء القبيلة</button></div></dialog>
 <dialog class="city-modal" id="donateTribeModal"><div class="modal-head"><h2>💰 دعم خزينة القبيلة</h2><button class="modal-close" data-close="donateTribeModal">×</button></div><div class="modal-body"><p class="muted">كل 5,000 ذهب أو قمح ترفع مستوى القبيلة وتمنح جميع الأعضاء +2% قوة جيش.</p><div class="grid"><label>ذهب<input id="donateGold" type="number" min="0" max="5000" value="0" style="width:100%;padding:10px"></label><label>قمح<input id="donateWheat" type="number" min="0" max="5000" value="0" style="width:100%;padding:10px"></label></div><button class="btn gold" id="confirmDonation">إيداع الموارد</button></div></dialog>
