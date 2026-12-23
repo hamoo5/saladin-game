@@ -1,0 +1,2 @@
+-- Explicitly preserve the named wood reward variable in the world boss RPC.
+do $$ declare d text; begin d:=pg_get_functiondef('private.attack_world_boss()'::regprocedure); d:=replace(d,'wood integer;','v_wood_reward integer;'); d:=replace(d,'wood:=greatest(1,ceil(dmg/18.0)::integer);','v_wood_reward:=greatest(1,ceil(dmg/18.0)::integer);'); d:=replace(d,'wood=wood+wood','wood=wood+v_wood_reward'); d:=replace(d,'''wood'',wood','''wood'',v_wood_reward'); execute d; end $$;
