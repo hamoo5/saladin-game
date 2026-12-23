@@ -90,17 +90,7 @@ html,body{height:100%;overflow:hidden;background:#15251d}
 <section class="section panel" id="worldTab">
  <div class="heading"><div><h2>العالم وساحة المعارك</h2><span class="muted">ممالك يقودها لاعبون حقيقيون</span></div><button class="btn ghost" id="refreshWorld">تحديث</button></div>
  <p class="world-intro">استكشف الأقاليم والقبائل. تتحرك القوافل والعمال والجنود حول قلعتك، وتُحفظ مواردك وتحركاتك الأساسية على Supabase.</p>
- <section class="boss-raid">
-  <h3>🐲 زعيم الغزاة · حارس الحصن المنيع</h3>
-  <p>كل قادة العالم يواجهون نفس الزعيم. أرسل جيشك وساهم في إسقاط الحصن!</p>
-  <canvas id="bossCanvas" class="boss-arena" width="900" height="230"></canvas>
-  <div class="boss-meta"><span id="bossName">حارس الحصن المنيع</span><span id="bossCycle">الغارة رقم 1</span></div>
-  <div class="boss-health"><span id="bossHealthFill"></span></div>
-  <div class="boss-meta"><span>الصحة المشتركة</span><span id="bossHpText">500,000 / 500,000</span></div>
-  <button class="boss-attack" id="bossAttack">⚔️ أرسل الجيش للهجوم</button>
-  <p>إجمالي ضررك في هذه الغارة: <b id="bossMyDamage">0</b></p>
-  <div class="boss-leaderboard"><h4>🏆 لوحة شرف أبطال الغارة</h4><div id="bossLeaderboard"><p class="empty-state">جارٍ تحميل سجل الأبطال...</p></div></div>
- </section>
+
  <div class="region-tools"><label for="regionSelect">إقليم المملكة:</label><select id="regionSelect"><option>مصر</option><option>الشام</option><option>الجزيرة</option></select><button class="btn ghost" id="createTribe">إنشاء قبيلة</button></div>
  <div class="heading world-subhead"><h2>القبائل والتحالفات</h2><span class="muted">قبائل إقليمك</span></div><div id="tribesList"><p class="empty-state">جارٍ تحميل القبائل...</p></div>
  <div class="heading world-subhead"><h2>ممالك العالم</h2><span class="muted">حتى 30 مملكة</span></div>
@@ -112,7 +102,18 @@ html,body{height:100%;overflow:hidden;background:#15251d}
 <nav class="tabs hidden" id="tabs"><button class="active" data-tab="castleTab">الحملة</button><button data-tab="armyTab">القادة</button><button data-tab="alliesTab">القبيلة</button><button data-tab="worldTab">العالم</button></nav>
 
 <dialog class="city-modal" id="buildingModal"><div class="modal-head"><h2 id="buildingTitle">مبنى المملكة</h2><button class="modal-close" data-close="buildingModal">×</button></div><div class="modal-body"><p id="buildingInfo"></p><div id="buildingActions" class="building-actions"></div></div></dialog>
-<dialog class="city-modal" id="worldMapModal"><div class="modal-head"><h2>🗺️ خريطة العالم</h2><button class="modal-close" data-close="worldMapModal">×</button></div><div class="modal-body"><p class="muted">ممالك اللاعبين الحقيقيين في عالمك. اختر قلعة لعرض خياراتها.</p><div class="map-wrap"><canvas id="worldMapCanvas" width="900" height="620"></canvas></div><div id="worldPlayerList" class="world-player-list"></div><div id="selectedWorldPlayer"></div></div></dialog>
+<dialog class="city-modal" id="worldMapModal"><div class="modal-head"><h2>🗺️ خريطة العالم</h2><button class="modal-close" data-close="worldMapModal">×</button></div><div class="modal-body"><p class="muted">ممالك اللاعبين الحقيقيين في عالمك. اختر قلعة لعرض خياراتها.</p>
+ <section class="boss-raid">
+  <h3>🐲 زعيم الغزاة · حارس الحصن المنيع</h3>
+  <p>كل قادة العالم يواجهون نفس الزعيم. أرسل جيشك وساهم في إسقاط الحصن!</p>
+  <canvas id="bossCanvas" class="boss-arena" width="900" height="230"></canvas>
+  <div class="boss-meta"><span id="bossName">حارس الحصن المنيع</span><span id="bossCycle">الغارة رقم 1</span></div>
+  <div class="boss-health"><span id="bossHealthFill"></span></div>
+  <div class="boss-meta"><span>الصحة المشتركة</span><span id="bossHpText">500,000 / 500,000</span></div>
+  <button class="boss-attack" id="bossAttack">⚔️ أرسل الجيش للهجوم</button>
+  <p>إجمالي ضررك في هذه الغارة: <b id="bossMyDamage">0</b></p>
+  <div class="boss-leaderboard"><h4>🏆 لوحة شرف أبطال الغارة</h4><div id="bossLeaderboard"><p class="empty-state">جارٍ تحميل سجل الأبطال...</p></div></div>
+ </section><div class="map-wrap"><canvas id="worldMapCanvas" width="900" height="620"></canvas></div><div id="worldPlayerList" class="world-player-list"></div><div id="selectedWorldPlayer"></div></div></dialog>
 <dialog class="city-modal" id="campaignModal"><div class="modal-head"><h2>⚔️ الحملة التاريخية</h2><button class="modal-close" data-close="campaignModal">×</button></div><div class="modal-body"><h3 id="hudStageName"></h3><p id="hudStageDesc" class="muted"></p><p>قوة العدو: <b id="hudEnemy"></b></p><div class="modal-actions"><button class="btn gold" id="hudScout">استطلاع العدو</button><button class="btn" id="hudBattle">بدء المعركة</button></div><p id="hudCampaignHint" class="muted"></p></div></dialog>
 <dialog class="city-modal" id="tribeModal"><div class="modal-head"><h2>🛡️ القبائل والتحالفات</h2><button class="modal-close" data-close="tribeModal">×</button></div><div class="modal-body"><p class="muted">انضم إلى تحالف في إقليمك، ساهم في خزينة القبيلة، وارفع مستوى التحالف ومكافأة قوته.</p><div class="modal-actions"><button class="btn gold" id="hudCreateTribe">تأسيس قبيلة</button><button class="btn ghost" id="hudRefreshTribes">تحديث القبائل</button></div><div id="hudTribesList"></div><h3>🏆 أقوى قبائل العالم</h3><div id="hudTribeRankList"></div><div id="tribeRankList" class="hidden"></div></div></dialog>
 <dialog class="city-modal" id="createTribeModal"><div class="modal-head"><h2>🏰 تأسيس قبيلة</h2><button class="modal-close" data-close="createTribeModal">×</button></div><div class="modal-body"><label>اسم القبيلة</label><input id="newTribeName" maxlength="28" placeholder="اسم من 3 إلى 28 حرفاً" style="width:100%;padding:12px;border:1px solid #c7a76a;border-radius:10px;font:inherit;margin:8px 0 14px"><label>شعار القبيلة</label><select id="newTribeEmblem" style="width:100%;padding:12px;border:1px solid #c7a76a;border-radius:10px;font:inherit;margin:8px 0"><option value="🛡️">🛡️ الدرع</option><option value="⚔️">⚔️ السيفان</option><option value="🦅">🦅 النسر</option><option value="🐺">🐺 الذئب</option><option value="🦁">🦁 الأسد</option><option value="☀️">☀️ الشمس</option><option value="🌙">🌙 الهلال</option><option value="🏹">🏹 القوس</option></select><button class="btn gold" id="confirmCreateTribe">إنشاء القبيلة</button></div></dialog>
