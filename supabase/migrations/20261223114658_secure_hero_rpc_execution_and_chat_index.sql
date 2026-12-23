@@ -1,0 +1,17 @@
+revoke execute on function public.get_hero_roster() from public,anon;
+revoke execute on function public.recruit_hero(text) from public,anon;
+revoke execute on function public.upgrade_hero(text,text,integer) from public,anon;
+revoke execute on function public.save_hero_formation(jsonb,jsonb,text) from public,anon;
+revoke execute on function public.get_monthly_missions() from public,anon;
+revoke execute on function public.claim_monthly_reward(text) from public,anon;
+revoke execute on function public.get_world_chat() from public,anon;
+revoke execute on function public.send_world_chat(text) from public,anon;
+grant execute on function public.get_hero_roster() to authenticated;
+grant execute on function public.recruit_hero(text) to authenticated;
+grant execute on function public.upgrade_hero(text,text,integer) to authenticated;
+grant execute on function public.save_hero_formation(jsonb,jsonb,text) to authenticated;
+grant execute on function public.get_monthly_missions() to authenticated;
+grant execute on function public.claim_monthly_reward(text) to authenticated;
+grant execute on function public.get_world_chat() to authenticated;
+grant execute on function public.send_world_chat(text) to authenticated;
+create index if not exists world_chat_messages_user_id_idx on public.world_chat_messages(user_id);
