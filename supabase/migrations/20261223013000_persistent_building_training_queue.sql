@@ -52,7 +52,7 @@ language plpgsql security definer
 set search_path=public,private,pg_temp
 as $$
 declare u uuid:=auth.uid(); c public.commanders%rowtype; j public.game_action_jobs%rowtype;
-  lv integer; clv integer; g integer; w integer; wood integer; secs integer; next_level integer;
+  lv integer; clv integer; g integer; w integer; v_cost_wood integer; secs integer; next_level integer;
 begin
   if u is null then raise exception 'جلسة اللاعب غير صالحة'; end if;
   select * into c from public.commanders where user_id=u for update;
