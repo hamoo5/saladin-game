@@ -76,6 +76,37 @@ html,body{height:100%;overflow:hidden;background:#15251d}
 .building-job-status small{font-size:10px;color:#e2d3a9}
 .building-tile:disabled{opacity:.48;filter:grayscale(.3);cursor:not-allowed;box-shadow:none}
 @media(max-width:480px){.city-modal{max-height:86dvh}.modal-body{padding:13px}.building-tile{padding:10px}.job-head strong{font-size:21px}}
+</style><style id="city-visual-polish">
+#cityCanvas{image-rendering:auto;-webkit-tap-highlight-color:transparent;user-select:none}
+.city-viewport{overscroll-behavior:contain}
+.city-hint{max-width:calc(100% - 28px);text-align:center;line-height:1.5;box-shadow:0 5px 18px #0004;backdrop-filter:blur(5px)}
+.city-modal[open]{animation:cityModalIn .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cityModalIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.building-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.building-tile{min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s,filter .12s,box-shadow .12s}
+.building-tile:focus-visible,.modal-close:focus-visible{outline:3px solid #267a54;outline-offset:3px}
+.building-tile .emoji{font-size:32px;line-height:1.15}
+.building-tile small{line-height:1.5}
+.building-tile:disabled{filter:saturate(.45);opacity:.62}
+.modal-body{overscroll-behavior:contain;touch-action:pan-y}
+.modal-close{cursor:pointer;touch-action:manipulation}
+.job-progress span{will-change:width}
+@media(max-width:520px){
+ .city-modal{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0 auto;width:100%;max-width:520px;max-height:82dvh;border-radius:23px 23px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ .modal-head{border-radius:21px 21px 0 0;position:sticky;top:0;z-index:2}
+ .modal-body{max-height:calc(82dvh - 68px);padding:14px 13px calc(18px + env(safe-area-inset-bottom))}
+ .building-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .building-tile{min-height:86px;padding:10px 7px;border-radius:14px}
+ .building-tile .emoji{font-size:29px}
+ .building-tile b{font-size:12px}
+ .building-tile small{font-size:10px}
+ .hud-resources{left:6px;right:6px;gap:4px}
+ .hud-pill{padding:6px 7px;font-size:10px}
+ .commander-hud{top:calc(112px + env(safe-area-inset-top));right:8px;min-width:132px;padding:7px 9px}
+ .city-hint{bottom:calc(84px + env(safe-area-inset-bottom));font-size:10px}
+}
+@media(max-width:360px){.building-actions{grid-template-columns:1fr}.building-tile{min-height:72px;flex-direction:row;gap:9px}.building-tile .emoji{font-size:27px;margin:0}}
+@media(prefers-reduced-motion:reduce){.city-modal[open],.building-tile{animation:none;transition:none}}
 </style></head><body><div class="app">
 <header class="top"><div class="brand" id="brandTitle" role="button" style="cursor:pointer">⚔ قائد الحملة<small>صلاح الدين الأيوبي</small></div><div class="top-actions"><button id="openStore" type="button">🛒 المتجر</button><span class="online">● عالم اللعبة</span><button id="accountAction" class="hidden">بدء مملكة جديدة</button></div></header>
 <section id="auth" class="auth hidden"><h2>أنشئ مملكتك</h2><p class="auth-note" id="authNote">لا توجد مملكة مرتبطة بجلسة هذا المتصفح. اكتب اسم القائد والمملكة لبدء اللعب.</p><label>اسم القائد</label><input id="commander" maxlength="24" placeholder="مثال: فارس الشام"><label>اسم المملكة</label><input id="kingdom" maxlength="32" placeholder="مثال: مملكة النور"><button class="btn gold" id="create">إنشاء المملكة</button><div class="error" id="error"></div></section>
