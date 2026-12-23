@@ -115,8 +115,6 @@ create table if not exists public.topup_requests(
 alter table public.topup_requests enable row level security;
 revoke all on public.topup_requests from anon,authenticated;
 grant select on public.topup_requests to authenticated;
-drop policy if exists topup_insert_own on public.topup_requests;
-create policy topup_insert_own on public.topup_requests for insert to authenticated with check(user_id=(select auth.uid()));
 drop policy if exists topup_read_own on public.topup_requests;
 create policy topup_read_own on public.topup_requests for select to authenticated using(user_id=(select auth.uid()));
 
