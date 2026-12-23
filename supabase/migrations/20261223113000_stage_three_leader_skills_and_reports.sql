@@ -3,7 +3,6 @@ alter table public.battle_reports drop constraint if exists battle_reports_battl
 alter table public.battle_reports add constraint battle_reports_battle_type_check check (battle_type in ('campaign','pvp','scout','gather'));
 alter table public.battle_reports drop constraint if exists battle_reports_result_check;
 alter table public.battle_reports add constraint battle_reports_result_check check (result in ('victory','defeat','scouted','gathered'));
-
 CREATE OR REPLACE FUNCTION private.dispatch_world_march(p_type text, p_target_id uuid DEFAULT NULL::uuid, p_target_player_id uuid DEFAULT NULL::uuid, p_leader_id text DEFAULT NULL::text, p_units jsonb DEFAULT '{}'::jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
