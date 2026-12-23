@@ -82,7 +82,7 @@ begin
       raise exception 'يجب ترقية القلعة الرئيسية إلى المستوى % أولاً',next_level;
     end if;
     g:=ceil((case p_target when 'farm' then 35 when 'mine' then 55 when 'sawmill' then 30 else 65 end)*power(1.48,lv-1))::integer;
-    wood:=ceil((case p_target when 'farm' then 12 when 'mine' then 18 when 'sawmill' then 0 else 45 end)*power(1.48,lv-1))::integer;
+    v_cost_wood:=ceil((case p_target when 'farm' then 12 when 'mine' then 18 when 'sawmill' then 0 else 45 end)*power(1.48,lv-1))::integer;
     w:=ceil((case when p_target='sawmill' then 15 else 0 end)*power(1.48,lv-1))::integer;
     secs:=case when p_target='wall' then 60 else 35 end + (lv-1)*25;
   elsif p_type='train' then
@@ -90,13 +90,13 @@ begin
     lv:=1; next_level:=1;
     g:=case p_target when 'infantry' then 18 when 'archers' then 25 else 45 end;
     w:=case p_target when 'infantry' then 12 when 'archers' then 15 else 22 end;
-    wood:=case when p_target='archers' then 4 else 0 end;
+    v_cost_wood:=case when p_target='archers' then 4 else 0 end;
     secs:=case p_target when 'infantry' then 12 when 'archers' then 16 else 24 end;
   else
     raise exception 'نوع أمر غير معروف';
   end if;
-  if c.gold<g or c.wheat<w or c.wood<wood then raise exception 'الموارد غير كافية'; end if;
-  update public.commanders set gold=gold-g,wheat=wheat-w,wood=wood-wood,updated_at=now()
+  if c.gold<g or c.wheat<w or c.wood<v_cost_wood then raise exception 'الموارد غير كافية'; end if;
+  update public.commanders set gold=gold-g,wheat=wheat-w,wood=wood-v_cost_wood,updated_at=now()
     where user_id=u returning * into c;
   insert into public.game_action_jobs(user_id,job_type,target,target_level,started_at,completes_at,duration_seconds)
     values(u,p_type,p_target,next_level,now(),now()+make_interval(secs=>secs),secs)
