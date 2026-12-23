@@ -6,6 +6,7 @@
 .world-canvas-wrap{margin:12px 0 14px;background:#d9c58e;border:3px solid #8c6a31;border-radius:18px;overflow:hidden;box-shadow:0 8px 18px #33251222;position:relative}
 #worldCanvas{display:block;width:100%;height:auto;aspect-ratio:900/340;touch-action:pan-y}
 .canvas-caption{position:absolute;right:10px;top:9px;background:#10291fdd;color:#f5e9c9;padding:5px 9px;border-radius:9px;font-size:11px}
+.boss-raid{margin:12px 0 18px;padding:13px;border:1px solid #c59b48;border-radius:17px;background:linear-gradient(145deg,#172f2b,#3b382b);color:#fff0c8;box-shadow:0 8px 18px #21170e33}.boss-raid h3{margin:0 0 5px;color:#f4d477}.boss-raid p{margin:4px 0;color:#e3d5b2;font-size:12px}.boss-arena{display:block;width:100%;height:auto;aspect-ratio:900/230;border:1px solid #9a7442;border-radius:12px;margin:10px 0;background:#263b46}.boss-health{height:16px;background:#4b2925;border:1px solid #d0ad67;border-radius:99px;overflow:hidden;margin:7px 0}.boss-health>span{display:block;width:100%;height:100%;background:linear-gradient(90deg,#a6c85a,#e7b847,#a6382e);transition:width .35s}.boss-meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800}.boss-attack{width:100%;margin:9px 0;background:linear-gradient(#f3d36f,#bb8429);color:#332312;font-weight:900;border:0;border-radius:12px;padding:12px;box-shadow:0 4px 0 #80561d}.boss-attack:disabled{opacity:.55}.boss-leaderboard{margin-top:10px;background:#fff7e6;color:#2e382d;border-radius:12px;padding:9px}.boss-leaderboard h4{margin:0 0 6px;color:#6d4823}.boss-leaderboard .rank-row{padding:6px 2px;border-bottom:1px solid #e5d6b8}.boss-leaderboard .rank-row:last-child{border:0}
 .region-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
 .region-tools select,.tribe-tools input,.donation-input{font:inherit;border:1px solid #d6c59c;border-radius:9px;padding:9px;background:#fffdf7;color:#25372c}
 .tribe-tools{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
@@ -89,6 +90,17 @@ html,body{height:100%;overflow:hidden;background:#15251d}
 <section class="section panel" id="worldTab">
  <div class="heading"><div><h2>العالم وساحة المعارك</h2><span class="muted">ممالك يقودها لاعبون حقيقيون</span></div><button class="btn ghost" id="refreshWorld">تحديث</button></div>
  <p class="world-intro">استكشف الأقاليم والقبائل. تتحرك القوافل والعمال والجنود حول قلعتك، وتُحفظ مواردك وتحركاتك الأساسية على Supabase.</p>
+ <section class="boss-raid">
+  <h3>🐲 زعيم الغزاة · حارس الحصن المنيع</h3>
+  <p>كل قادة العالم يواجهون نفس الزعيم. أرسل جيشك وساهم في إسقاط الحصن!</p>
+  <canvas id="bossCanvas" class="boss-arena" width="900" height="230"></canvas>
+  <div class="boss-meta"><span id="bossName">حارس الحصن المنيع</span><span id="bossCycle">الغارة رقم 1</span></div>
+  <div class="boss-health"><span id="bossHealthFill"></span></div>
+  <div class="boss-meta"><span>الصحة المشتركة</span><span id="bossHpText">500,000 / 500,000</span></div>
+  <button class="boss-attack" id="bossAttack">⚔️ أرسل الجيش للهجوم</button>
+  <p>إجمالي ضررك في هذه الغارة: <b id="bossMyDamage">0</b></p>
+  <div class="boss-leaderboard"><h4>🏆 لوحة شرف أبطال الغارة</h4><div id="bossLeaderboard"><p class="empty-state">جارٍ تحميل سجل الأبطال...</p></div></div>
+ </section>
  <div class="region-tools"><label for="regionSelect">إقليم المملكة:</label><select id="regionSelect"><option>مصر</option><option>الشام</option><option>الجزيرة</option></select><button class="btn ghost" id="createTribe">إنشاء قبيلة</button></div>
  <div class="heading world-subhead"><h2>القبائل والتحالفات</h2><span class="muted">قبائل إقليمك</span></div><div id="tribesList"><p class="empty-state">جارٍ تحميل القبائل...</p></div>
  <div class="heading world-subhead"><h2>ممالك العالم</h2><span class="muted">حتى 30 مملكة</span></div>
