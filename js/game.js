@@ -255,7 +255,7 @@ function renderSelectedWorldTarget(){
  const box=$("selectedWorldPlayer");if(!box)return;
  if(!selectedWorldTarget){box.innerHTML='<p class="empty-state">اضغط على منجم أو حقل أو معسكر أو قلعة لاعب لفتح أوامرها.</p>';return;}
  const d=selectedWorldTarget.data,owned=chiefs.filter(c=>!!+s.leaders[c[0]]);
- const leaderOptions=owned.map(c=>'<option value="'+c[0]+'" '+((s.active_leaders||[]).includes(c[0])?"selected":"")+'>'+esc(c[1])+'</option>').join("");
+ const leaderOptions=owned.map(c=>'<option value="'+c[0]+'" '+((s.active_leaders||[]).includes(c[0])?"selected":"")+'>'+esc(c[1])+' · خبرة '+fmt(s.leader_xp?.[c[0]]||0)+'</option>').join("");
  const inf=Number(s.units.infantry||0),arc=Number(s.units.archers||0),cav=Number(s.units.cavalry||0);
  const controls='<div class="march-formation"><label>القائد<select id="worldLeader">'+leaderOptions+'</select></label><label>المشاة<input id="marchInfantry" type="number" min="0" max="'+inf+'" value="'+Math.min(5,inf)+'"></label><label>الرماة<input id="marchArchers" type="number" min="0" max="'+arc+'" value="'+Math.min(3,arc)+'"></label><label>الفرسان<input id="marchCavalry" type="number" min="0" max="'+cav+'" value="'+Math.min(1,cav)+'"></label></div><small class="muted">المتاح في القلعة: '+fmt(inf)+' مشاة · '+fmt(arc)+' رماة · '+fmt(cav)+' فرسان. الجنود المرسلون لا يظهرون ضمن المتاح حتى عودة الفيلق.</small>';
  let title="",info="",actions="";
