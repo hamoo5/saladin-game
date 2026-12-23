@@ -102,6 +102,12 @@ begin
  return jsonb_build_object('won',won,'attacker_power',ap,'defender_power',dp,'loot',jsonb_build_object('gold',loot_gold,'wheat',loot_wheat,'wood',loot_wood));
 end; $$;
 
+create table if not exists private.game_admins(
+ user_id uuid primary key references auth.users(id) on delete cascade,
+ created_at timestamptz not null default now()
+);
+revoke all on private.game_admins from public,anon,authenticated;
+
 create table if not exists public.topup_requests(
  id uuid primary key default gen_random_uuid(),
  user_id uuid not null references auth.users(id) on delete cascade,
@@ -138,9 +144,9 @@ $$;
 
 create or replace function private.admin_list_topups()
 returns table(id uuid,user_id uuid,commander_name text,kingdom_name text,package_key text,payment_method text,payment_reference text,status text,created_at timestamptz)
-language plpgsql stable security definer set search_path=public,pg_temp as $$
+language plpgsql stable security definer set search_path=public,private,pg_temp as $
 begin
- if auth.uid() is distinct from '8d734638-ba39-4819-b366-88071d6fc174'::uuid then raise exception 'غير مصرح للأدمن'; end if;
+ if not exists(select 1 from private.game_admins a where a.user_id=auth.uid()) then raise exception 'غير مصرح للأدمن'; end if;
  return query select r.id,r.user_id,c.commander_name,c.kingdom_name,r.package_key,r.payment_method,r.payment_reference,r.status,r.created_at
  from public.topup_requests r left join public.commanders c on c.user_id=r.user_id order by r.created_at desc limit 100;
 end; $$;
@@ -149,10 +155,10 @@ returns table(id uuid,user_id uuid,commander_name text,kingdom_name text,package
 language sql security invoker set search_path=public,pg_temp as $$ select * from private.admin_list_topups() $$;
 
 create or replace function private.admin_review_topup(p_request_id uuid,p_approve boolean,p_note text default null)
-returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
+returns jsonb language plpgsql security definer set search_path=public,private,pg_temp as $
 declare r public.topup_requests; v_gold integer; v_wheat integer; v_wood integer;
 begin
- if auth.uid() is distinct from '8d734638-ba39-4819-b366-88071d6fc174'::uuid then raise exception 'غير مصرح للأدمن'; end if;
+ if not exists(select 1 from private.game_admins a where a.user_id=auth.uid()) then raise exception 'غير مصرح للأدمن'; end if;
  select * into r from public.topup_requests where id=p_request_id for update;
  if not found then raise exception 'طلب الشحن غير موجود'; end if;
  if r.status<>'pending' then raise exception 'تمت مراجعة هذا الطلب مسبقاً'; end if;
