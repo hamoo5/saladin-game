@@ -151,7 +151,7 @@ html,body{height:100%;overflow:hidden;background:#15251d}
 #openMail{background:linear-gradient(145deg,#f4e7c1,#d3b36a);color:#263b2d;border:1px solid #fff0b5;font-weight:900;border-radius:10px;padding:8px 11px}
 .top-actions{gap:6px}
 @media(max-width:520px){.top-actions button{font-size:11px;padding:7px 8px}.map-wrap{height:52dvh;min-height:300px;max-height:480px}}
-</style></head><body><div class="app">
+</style><style id="mail-report-status"> .report-result.scout{background:#dce9f5;color:#234c70;border:1px solid #9ab9d3}</style></head><body><div class="app">
 <header class="top"><div class="brand" id="brandTitle" role="button" style="cursor:pointer">⚔ قائد الحملة<small>صلاح الدين الأيوبي</small></div><div class="top-actions"><button id="openMail" type="button">📬 البريد</button><button id="openStore" type="button">🛒 المتجر</button><span class="online">● عالم اللعبة</span><button id="accountAction" class="hidden">بدء مملكة جديدة</button></div></header>
 <section id="auth" class="auth hidden"><h2>أنشئ مملكتك</h2><p class="auth-note" id="authNote">لا توجد مملكة مرتبطة بجلسة هذا المتصفح. اكتب اسم القائد والمملكة لبدء اللعب.</p><label>اسم القائد</label><input id="commander" maxlength="24" placeholder="مثال: فارس الشام"><label>اسم المملكة</label><input id="kingdom" maxlength="32" placeholder="مثال: مملكة النور"><button class="btn gold" id="create">إنشاء المملكة</button><div class="error" id="error"></div></section>
 <main id="game" class="hidden"><section class="city-screen" id="cityScreen">
