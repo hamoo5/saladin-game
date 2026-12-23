@@ -107,6 +107,8 @@ alter table public.topup_requests drop constraint if exists topup_requests_packa
 alter table public.topup_requests add constraint topup_requests_package_key_check check(package_key in ('knight','commander','sultan'));
 drop function if exists public.submit_topup_request(text,text,text);
 drop function if exists private.submit_topup_request(text,text,text);
+drop function if exists public.submit_topup_request(text,text,text,text);
+drop function if exists private.submit_topup_request(text,text,text,text);
 create function private.submit_topup_request(p_package_key text,p_payment_method text,p_payment_reference text,p_player_name text)
 returns uuid language plpgsql security definer set search_path=public,pg_temp as $$
 declare v_id uuid; v_actual_name text;
