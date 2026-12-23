@@ -117,7 +117,7 @@ html,body{height:100%;overflow:hidden;background:#15251d}
 .world-map-legend span{background:#fff8e7;border:1px solid #d8c79d;border-radius:9px;padding:6px 8px}
 .world-map-zoom{display:flex;gap:6px}
 .world-map-zoom button{border:1px solid #b7954c;border-radius:9px;background:#173b2b;color:#fff1c8;padding:7px 12px;font:inherit;font-weight:900;min-height:38px}
-.map-wrap{height:min(54dvh,510px);min-height:260px;border:2px solid #9c783e;border-radius:15px;overflow:hidden;background:#c8b47d;box-shadow:inset 0 0 20px #59422255}
+.map-wrap{height:auto;aspect-ratio:16/10;min-height:0;border:2px solid #9c783e;border-radius:15px;overflow:hidden;background:#c8b47d;box-shadow:inset 0 0 20px #59422255}
 #worldMapCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
 #worldMapCanvas:active{cursor:grabbing}
 .world-target-panel,.world-marches-panel,.world-players-panel{margin-top:13px;padding:11px;background:#f8efd9;border:1px solid #d9c79d;border-radius:14px}
@@ -138,7 +138,7 @@ html,body{height:100%;overflow:hidden;background:#15251d}
 .march-progress{grid-column:1/-1;height:8px;background:#e1d6b9;border-radius:99px;overflow:hidden}
 .march-progress span{display:block;height:100%;background:linear-gradient(90deg,#4d9a5b,#e0b743);border-radius:99px;transition:width .5s linear}
 .world-players-panel .world-player{background:#fffaf0}
-@media(max-width:520px){#worldMapModal{max-height:94dvh;border-radius:22px 22px 0 0}#worldMapModal .modal-body{max-height:calc(94dvh - 66px);padding:11px 9px calc(16px + env(safe-area-inset-bottom))}.map-wrap{height:42dvh;min-height:230px}.world-map-tools{align-items:flex-start}.world-map-legend{gap:5px}.world-map-legend span{font-size:10px;padding:5px 6px}.march-formation{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map-zoom button{padding:6px 10px}}
+@media(max-width:520px){#worldMapModal{max-height:94dvh;border-radius:22px 22px 0 0}#worldMapModal .modal-body{max-height:calc(94dvh - 66px);padding:11px 9px calc(16px + env(safe-area-inset-bottom))}.map-wrap{height:auto;aspect-ratio:16/10;min-height:0}.world-map-tools{align-items:flex-start}.world-map-legend{gap:5px}.world-map-legend span{font-size:10px;padding:5px 6px}.march-formation{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map-zoom button{padding:6px 10px}}
 </style></head><body><div class="app">
 <header class="top"><div class="brand" id="brandTitle" role="button" style="cursor:pointer">⚔ قائد الحملة<small>صلاح الدين الأيوبي</small></div><div class="top-actions"><button id="openStore" type="button">🛒 المتجر</button><span class="online">● عالم اللعبة</span><button id="accountAction" class="hidden">بدء مملكة جديدة</button></div></header>
 <section id="auth" class="auth hidden"><h2>أنشئ مملكتك</h2><p class="auth-note" id="authNote">لا توجد مملكة مرتبطة بجلسة هذا المتصفح. اكتب اسم القائد والمملكة لبدء اللعب.</p><label>اسم القائد</label><input id="commander" maxlength="24" placeholder="مثال: فارس الشام"><label>اسم المملكة</label><input id="kingdom" maxlength="32" placeholder="مثال: مملكة النور"><button class="btn gold" id="create">إنشاء المملكة</button><div class="error" id="error"></div></section>
