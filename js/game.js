@@ -45,7 +45,48 @@ c.fillStyle="#5b9a71";c.beginPath();c.ellipse(390,175,125,75,0,0,7);c.fill();for
 c.fillStyle="#dfcf9c";c.beginPath();c.moveTo(0,460);c.quadraticCurveTo(320,390,510,500);c.quadraticCurveTo(820,610,1100,450);c.lineTo(1100,820);c.lineTo(0,820);c.fill();
 c.strokeStyle="#9a7848";c.lineWidth=28;c.beginPath();c.moveTo(0,510);c.quadraticCurveTo(350,440,520,540);c.quadraticCurveTo(820,650,1100,500);c.stroke();c.strokeStyle="#e8d19a";c.lineWidth=16;c.stroke();
 for(let i=0;i<8;i++){c.fillStyle=i%2?"#d3b85f":"#b9a04c";c.fillRect(745+(i%4)*45,590+Math.floor(i/4)*28,35,17);}
-for(const b of cityBuildings){let selected=selectedCityBuilding===b.id;cityRound(b.x,b.y,b.w,b.h,18,selected?"#f8e7b5":"#ead6a5",selected?"#f7d35c":"#8b6939");c.fillStyle="#6c4b2b";c.font="bold 42px system-ui";c.textAlign="center";c.fillText(b.emoji,b.x+b.w/2,b.y+55);c.fillStyle="#27392b";c.font="bold 18px system-ui";c.fillText(b.name,b.x+b.w/2,b.y+88);c.fillStyle="#795e35";c.font="13px system-ui";let lv=b.id==="castle"?"المستوى "+s.level:b.id==="farm"?"المستوى "+s.buildings.farm:b.id==="mine"?"المستوى "+s.buildings.mine:b.id==="sawmill"?"المستوى "+s.buildings.sawmill:b.id==="gate"?"حماية المملكة":"تدريب الوحدات";c.fillText(lv,b.x+b.w/2,b.y+112);if(b.id==="castle"){c.fillStyle="#9b3d2d";c.fillRect(b.x+95,b.y-28,42,38);c.fillStyle="#e9d9b1";c.fillRect(b.x+113,b.y-46,5,35);}}
+function drawBuildingArt(b){
+ const c=cityCtx,x=b.x,y=b.y,w=b.w,h=b.h,cx=x+w/2,base=y+h-35;
+ c.save();c.shadowColor="#3b2b18aa";c.shadowBlur=12;c.shadowOffsetY=7;
+ c.fillStyle="#5f4a2c55";c.beginPath();c.ellipse(cx,base+8,w*.42,13,0,0,Math.PI*2);c.fill();c.shadowBlur=0;c.shadowOffsetY=0;
+ const stone="#bca47a",light="#e6d2a6",dark="#765637",roof="#8c382d",wood="#80532e";
+ if(b.id==="castle"){
+  c.fillStyle=stone;c.fillRect(cx-75,y+58,150,65);c.fillStyle=light;c.fillRect(cx-67,y+65,134,49);
+  for(const tx of [cx-88,cx-28,cx+48]){c.fillStyle=stone;c.fillRect(tx,y+22,40,100);c.fillStyle=light;c.fillRect(tx+7,y+31,26,83);c.fillStyle=dark;for(let k=0;k<4;k++)c.fillRect(tx+k*11,y+17,7,12);c.fillStyle=roof;c.beginPath();c.moveTo(tx-3,y+23);c.quadraticCurveTo(tx+20,y-9,tx+43,y+23);c.fill();}
+  c.fillStyle=dark;c.fillRect(cx-17,y+82,34,42);c.fillStyle="#e8c77b";c.fillRect(cx-4,y+91,8,30);
+  c.fillStyle=roof;c.beginPath();c.moveTo(cx+5,y+10);c.lineTo(cx+42,y+19);c.lineTo(cx+5,y+29);c.fill();c.strokeStyle=dark;c.lineWidth=3;c.beginPath();c.moveTo(cx+5,y+4);c.lineTo(cx+5,y+36);c.stroke();
+ }else if(b.id==="barracks"){
+  for(let i=0;i<3;i++){let tx=cx-73+i*73;c.fillStyle=dark;c.fillRect(tx-22,y+77,44,35);c.fillStyle=i===1?"#9b3c30":"#c2a16b";c.beginPath();c.moveTo(tx-28,y+80);c.lineTo(tx,y+35-(i===1?8:0));c.lineTo(tx+28,y+80);c.closePath();c.fill();c.strokeStyle=light;c.lineWidth=3;c.stroke();c.fillStyle="#4a3424";c.fillRect(tx-7,y+82,14,30);}
+  c.strokeStyle=dark;c.lineWidth=5;c.beginPath();c.moveTo(cx-95,y+115);c.lineTo(cx+95,y+115);c.stroke();for(let i=0;i<5;i++){let sx=cx-80+i*40;c.strokeStyle="#65472d";c.lineWidth=3;c.beginPath();c.moveTo(sx,y+112);c.lineTo(sx+10,y+28);c.stroke();c.fillStyle="#c6b48c";c.beginPath();c.moveTo(sx+10,y+19);c.lineTo(sx+2,y+34);c.lineTo(sx+18,y+34);c.fill();}
+ }else if(b.id==="farm"){
+  c.fillStyle="#a5a04e";c.fillRect(cx-88,y+74,176,46);for(let i=0;i<6;i++){c.strokeStyle=i%2?"#e3d37e":"#6c8842";c.lineWidth=4;c.beginPath();c.moveTo(cx-83,y+80+i*7);c.lineTo(cx+82,y+80+i*7);c.stroke();}
+  c.fillStyle=light;c.fillRect(cx+48,y+12,12,67);c.fillStyle=dark;c.beginPath();c.moveTo(cx+38,y+15);c.lineTo(cx+54,y-5);c.lineTo(cx+70,y+15);c.fill();
+  c.strokeStyle=wood;c.lineWidth=7;c.beginPath();c.moveTo(cx+54,y+16);c.lineTo(cx+54,y-23);c.moveTo(cx+54,y+16);c.lineTo(cx+85,y+35);c.moveTo(cx+54,y+16);c.lineTo(cx+23,y+35);c.moveTo(cx+54,y+16);c.lineTo(cx+54,y+53);c.stroke();
+  c.fillStyle="#d2bd85";c.fillRect(cx-86,y+37,38,36);c.fillStyle=roof;c.beginPath();c.moveTo(cx-92,y+39);c.lineTo(cx-67,y+16);c.lineTo(cx-42,y+39);c.fill();
+ }else if(b.id==="mine"){
+  c.fillStyle="#857d70";c.beginPath();c.moveTo(cx-94,base);c.lineTo(cx-65,y+47);c.lineTo(cx-35,y+63);c.lineTo(cx-5,y+23);c.lineTo(cx+30,y+53);c.lineTo(cx+65,y+34);c.lineTo(cx+96,base);c.closePath();c.fill();
+  c.fillStyle="#a9a092";c.beginPath();c.moveTo(cx-65,y+47);c.lineTo(cx-35,y+63);c.lineTo(cx-5,y+23);c.lineTo(cx+12,y+57);c.lineTo(cx-18,y+45);c.fill();
+  c.fillStyle="#382d25";c.beginPath();c.moveTo(cx-37,base);c.lineTo(cx-30,y+79);c.quadraticCurveTo(cx,y+48,cx+30,y+79);c.lineTo(cx+37,base);c.fill();
+  for(let i=0;i<5;i++){c.fillStyle="#d8b84c";c.beginPath();c.arc(cx-67+i*31,y+82+(i%2)*12,5,0,7);c.fill();}
+  c.strokeStyle=wood;c.lineWidth=6;c.beginPath();c.moveTo(cx-70,y+28);c.lineTo(cx-45,y+8);c.lineTo(cx-20,y+28);c.stroke();
+ }else if(b.id==="sawmill"){
+  c.fillStyle=stone;c.fillRect(cx-74,y+55,148,63);c.fillStyle=roof;c.beginPath();c.moveTo(cx-88,y+58);c.lineTo(cx,y+8);c.lineTo(cx+88,y+58);c.closePath();c.fill();c.fillStyle=light;c.fillRect(cx-56,y+72,55,46);c.fillStyle=dark;c.fillRect(cx+19,y+76,40,42);
+  for(let i=0;i<4;i++){c.strokeStyle="#b98a51";c.lineWidth=9;c.beginPath();c.moveTo(cx-93+i*5,y+121+i*4);c.lineTo(cx-38+i*5,y+121+i*4);c.stroke();}
+  c.strokeStyle="#d2c39b";c.lineWidth=5;c.beginPath();c.arc(cx+39,y+91,16,0,Math.PI*2);c.stroke();for(let i=0;i<8;i++){let a=i*Math.PI/4;c.beginPath();c.moveTo(cx+39+Math.cos(a)*16,y+91+Math.sin(a)*16);c.lineTo(cx+39+Math.cos(a)*23,y+91+Math.sin(a)*23);c.stroke();}
+ }else if(b.id==="gate"){
+  c.fillStyle=stone;c.fillRect(cx-100,y+44,200,78);c.fillStyle=light;c.fillRect(cx-89,y+52,178,60);
+  c.fillStyle="#59402a";c.beginPath();c.moveTo(cx-37,y+122);c.lineTo(cx-37,y+82);c.arc(cx,y+82,37,Math.PI,0,true);c.lineTo(cx+37,y+122);c.closePath();c.fill();
+  c.fillStyle=wood;c.fillRect(cx-31,y+88,62,34);c.strokeStyle="#d5b779";c.lineWidth=3;for(let i=-2;i<=2;i++)c.beginPath(),c.moveTo(cx+i*12,y+90),c.lineTo(cx+i*12,y+121),c.stroke();
+  for(const tx of [cx-93,cx+68]){c.fillStyle=stone;c.fillRect(tx,y+9,26,45);c.fillStyle=roof;c.beginPath();c.moveTo(tx-4,y+11);c.lineTo(tx+13,y-10);c.lineTo(tx+30,y+11);c.fill();}
+ }
+ c.restore();
+ c.textAlign="center";c.fillStyle="#fff3cf";c.strokeStyle="#49351f";c.lineWidth=4;c.font="bold 17px system-ui";c.strokeText(b.name,cx,y+h-8);c.fillText(b.name,cx,y+h-8);
+ c.font="bold 12px system-ui";c.fillStyle="#ffdf81";c.strokeStyle="#49351f";c.lineWidth=3;
+ let lv=b.id==="castle"?"المستوى "+s.level:b.id==="farm"||b.id==="mine"||b.id==="sawmill"?"المستوى "+(s.buildings[b.id]||1):b.id==="barracks"?"ساحة التدريب":"بوابة المملكة";
+ c.strokeText(lv,cx,y+h+10);c.fillText(lv,cx,y+h+10);
+ if(selectedCityBuilding===b.id){c.strokeStyle="#ffe27a";c.lineWidth=4;c.strokeRect(x-5,y-7,w+10,h+20);}
+}
+for(const b of cityBuildings)drawBuildingArt(b);
 for(let i=0;i<13;i++){let x=280+((cityFrame*.9+i*73)%500),y=330+Math.sin(cityFrame/18+i)*18;c.fillStyle="#7b4c2b";c.beginPath();c.arc(x,y-8,6,0,7);c.fill();c.strokeStyle="#36563c";c.lineWidth=5;c.beginPath();c.moveTo(x,y-2);c.lineTo(x,y+14);c.stroke();}
 for(let i=0;i<5;i++){let x=(cityFrame*.8+i*250)%1200,y=70+i*42;c.strokeStyle="#344d42";c.lineWidth=3;c.beginPath();c.moveTo(x-9,y);c.lineTo(x,y-5);c.lineTo(x+9,y);c.stroke();}
 let cart=(cityFrame*1.1)%1250-100;c.fillStyle="#6c4528";c.fillRect(cart,500,42,19);c.fillStyle="#382b20";c.beginPath();c.arc(cart+8,523,7,0,7);c.arc(cart+35,523,7,0,7);c.fill();c.fillStyle="#eee0bd";c.beginPath();c.ellipse(cart+57,497,15,9,0,0,7);c.fill();c.strokeStyle="#5a3b27";c.lineWidth=4;c.beginPath();c.moveTo(cart+56,505);c.lineTo(cart+57,522);c.stroke();
