@@ -395,7 +395,7 @@ function showBattleReport(index){
  const r=window._saladinReports?.[index];if(!r)return;const loot=r.loot||{},lootLabels={gold:"ذهب",wheat:"قمح",wood:"خشب",xp:"خبرة"},lootHtml=Object.entries(loot).filter(([k,v])=>lootLabels[k]&&Number(v)>0).map(([k,v])=>'<span>'+lootLabels[k]+': <b>'+fmt(v)+'</b></span>').join(" · ")||"لا توجد غنائم";
  const status=r.result==="victory"?"انتصار":r.result==="defeat"?"هزيمة":r.result==="scouted"?"نجاح الاستطلاع":"نجاح جمع الموارد";
  const ac=r.attacker_casualties||{},dc=r.defender_casualties||{},hasCasualties=Object.keys(ac).length||Object.keys(dc).length;
- const casualty=(v)=>hasCasualties?('قتلى '+fmt(v.killed||0)+' · مصابون '+fmt(v.injured||0)+' · ناجون '+fmt(v.survivors||0)):"بيانات الخسائر التفصيلية غير متاحة لهذا التقرير";
+ const casualty=(v)=>Object.keys(v).length?('قتلى '+fmt(v.killed||0)+' · مصابون '+fmt(v.injured||0)+' · ناجون '+fmt(v.survivors||0)):"غير مسجل في هذا التقرير";
  $("battleReportDetails").innerHTML='<div class="report-detail-hero"><strong>'+(status==="انتصار"?"🏆 ":"📜 ")+status+'</strong><div>'+esc(r.attacker_name)+' ضد '+esc(r.defender_name)+'</div><small>'+esc(new Date(r.created_at).toLocaleString("ar-EG"))+'</small></div><div class="report-detail-grid"><div class="report-detail-stat">قوة المهاجم<b>'+fmt(r.attacker_power)+' ⚔</b></div><div class="report-detail-stat">قوة المدافع<b>'+fmt(r.defender_power)+' ⚔</b></div><div class="report-detail-stat">خسائر المهاجم<b>'+casualty(ac)+'</b></div><div class="report-detail-stat">خسائر المدافع<b>'+casualty(dc)+'</b></div></div><div class="report-detail-loot"><b>🎁 الغنائم</b><p>'+lootHtml+'</p></div>';
  $("battleReportModal").showModal();
 }
