@@ -44,7 +44,7 @@ c.fillStyle="#c7ad75";for(let i=0;i<18;i++){c.beginPath();c.ellipse((i*173)%1200
 c.fillStyle="#5b9a71";c.beginPath();c.ellipse(390,175,125,75,0,0,7);c.fill();for(let i=0;i<14;i++){let x=300+(i%5)*38,y=125+Math.floor(i/5)*38;c.fillStyle="#28583a";c.beginPath();c.arc(x,y,18,0,7);c.fill();c.fillStyle="#765332";c.fillRect(x-3,y+12,6,17);}
 c.fillStyle="#dfcf9c";c.beginPath();c.moveTo(0,460);c.quadraticCurveTo(320,390,510,500);c.quadraticCurveTo(820,610,1100,450);c.lineTo(1100,820);c.lineTo(0,820);c.fill();
 c.strokeStyle="#9a7848";c.lineWidth=28;c.beginPath();c.moveTo(0,510);c.quadraticCurveTo(350,440,520,540);c.quadraticCurveTo(820,650,1100,500);c.stroke();c.strokeStyle="#e8d19a";c.lineWidth=16;c.stroke();
-for(let i=0;i<8;i++){c.fillStyle=i%2?"#d3b85f":"#b9a04c";c.fillRect(745+(i%4)*45,590+Math.floor(i/4)*28,35,17);}
+
 function drawBuildingArt(b){
  const c=cityCtx,cx=b.x+b.w/2,ground=b.y+b.h-38;
  const poly=(pts,fill,stroke="#6d4c2d",lw=2)=>{c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}};
@@ -114,7 +114,7 @@ function drawBuildingArt(b){
   flag(cx-63,ground-118,"#a83d31");flag(cx+63,ground-118,"#d2aa46");
  }
  c.restore();
- const level=b.id==="castle"?"المستوى "+s.level:["farm","mine","sawmill"].includes(b.id)?"المستوى "+(s.buildings[b.id]||1):b.id==="barracks"?"ساحة التدريب":"بوابة المملكة";
+ const level="المستوى "+(b.id==="castle"?s.level:(s.buildings[b.id]||1));
  const labelY=b.y+b.h-13;c.save();c.textAlign="center";c.font="bold 13px system-ui";c.fillStyle="#fff2cf";c.shadowColor="#352616";c.shadowBlur=4;c.fillText(b.name,cx,labelY);c.font="bold 10px system-ui";c.fillStyle="#f6d77d";c.fillText(level,cx,labelY+15);c.restore();
  if(selectedCityBuilding===b.id){c.save();c.strokeStyle="#f4d36d";c.lineWidth=3;c.setLineDash([7,5]);c.beginPath();c.ellipse(cx,ground+5,b.w*.47,24,0,0,7);c.stroke();c.restore();}
 }
