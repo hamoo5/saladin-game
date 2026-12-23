@@ -68,6 +68,14 @@ html,body{height:100%;overflow:hidden;background:#15251d}
 #report{z-index:50}
 @media(min-width:700px){.city-screen{max-width:720px;left:50%;transform:translateX(-50%);border-inline:1px solid #b8943c}.top{left:max(10px,calc((100vw - 700px)/2 + 10px));right:max(10px,calc((100vw - 700px)/2 + 10px))}}
 .top-actions #openStore{background:linear-gradient(145deg,#f7dc83,#c79a37);color:#2c321f;border:1px solid #fff0b5;font-weight:900}.tribe-card .tribe-level{color:#986f1e;font-weight:900}.tribe-card .tribe-bonus{color:#277047;font-weight:800}.store-selected{outline:3px solid #d4af37}
+</style><style id="building-timers">
+.building-job-status{margin:10px 0 14px;padding:12px;border:1px solid #c69b45;border-radius:14px;background:linear-gradient(145deg,#183d2c,#28583b);color:#fff0c9;box-shadow:0 5px 14px #1a281b35}
+.job-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}.job-head strong{font-size:19px;color:#f6d36d;font-variant-numeric:tabular-nums}
+.job-progress{height:12px;margin:9px 0 6px;background:#071c13;border:1px solid #d2b05b;border-radius:99px;overflow:hidden}
+.job-progress span{display:block;height:100%;background:linear-gradient(90deg,#70bf64,#e6c34d);border-radius:99px;transition:width .5s linear}
+.building-job-status small{font-size:10px;color:#e2d3a9}
+.building-tile:disabled{opacity:.48;filter:grayscale(.3);cursor:not-allowed;box-shadow:none}
+@media(max-width:480px){.city-modal{max-height:86dvh}.modal-body{padding:13px}.building-tile{padding:10px}.job-head strong{font-size:21px}}
 </style></head><body><div class="app">
 <header class="top"><div class="brand" id="brandTitle" role="button" style="cursor:pointer">⚔ قائد الحملة<small>صلاح الدين الأيوبي</small></div><div class="top-actions"><button id="openStore" type="button">🛒 المتجر</button><span class="online">● عالم اللعبة</span><button id="accountAction" class="hidden">بدء مملكة جديدة</button></div></header>
 <section id="auth" class="auth hidden"><h2>أنشئ مملكتك</h2><p class="auth-note" id="authNote">لا توجد مملكة مرتبطة بجلسة هذا المتصفح. اكتب اسم القائد والمملكة لبدء اللعب.</p><label>اسم القائد</label><input id="commander" maxlength="24" placeholder="مثال: فارس الشام"><label>اسم المملكة</label><input id="kingdom" maxlength="32" placeholder="مثال: مملكة النور"><button class="btn gold" id="create">إنشاء المملكة</button><div class="error" id="error"></div></section>
@@ -101,7 +109,7 @@ html,body{height:100%;overflow:hidden;background:#15251d}
 </main></div>
 <nav class="tabs hidden" id="tabs"><button class="active" data-tab="castleTab">الحملة</button><button data-tab="armyTab">القادة</button><button data-tab="alliesTab">القبيلة</button><button data-tab="worldTab">العالم</button></nav>
 
-<dialog class="city-modal" id="buildingModal"><div class="modal-head"><h2 id="buildingTitle">مبنى المملكة</h2><button class="modal-close" data-close="buildingModal">×</button></div><div class="modal-body"><p id="buildingInfo"></p><div id="buildingActions" class="building-actions"></div></div></dialog>
+<dialog class="city-modal" id="buildingModal"><div class="modal-head"><h2 id="buildingTitle">مبنى المملكة</h2><button class="modal-close" data-close="buildingModal">×</button></div><div class="modal-body"><p id="buildingInfo"></p><div id="buildingJobStatus" class="building-job-status hidden" aria-live="polite"></div><div id="buildingActions" class="building-actions"></div></div></dialog>
 <dialog class="city-modal" id="worldMapModal"><div class="modal-head"><h2>🗺️ خريطة العالم</h2><button class="modal-close" data-close="worldMapModal">×</button></div><div class="modal-body"><p class="muted">ممالك اللاعبين الحقيقيين في عالمك. اختر قلعة لعرض خياراتها.</p><div class="shield-controls"><p id="shieldStatus">قلعتك غير محمية حالياً.</p><button class="btn gold" id="claimDailyShield">🎁 استلام درع يومي · ساعتان</button></div> <section class="boss-raid">
   <h3>🐲 زعيم الغزاة · حارس الحصن المنيع</h3>
   <p>كل قادة العالم يواجهون نفس الزعيم. أرسل جيشك وساهم في إسقاط الحصن!</p>
