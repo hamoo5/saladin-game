@@ -40,12 +40,14 @@ if(battleScene){const p=Math.min(1,(performance.now()-battleScene.start)/battleS
 
 const cityCanvas=$("cityCanvas"),cityCtx=cityCanvas.getContext("2d");
 const cityBuildings=[
- {id:"castle",name:"القلعة الرئيسية",emoji:"🏰",x:545,y:300,w:230,h:170,desc:"مركز المملكة ومقر القيادة."},
- {id:"barracks",name:"الثكنة العسكرية",emoji:"⚔️",x:190,y:370,w:180,h:130,desc:"تدريب المشاة والرماة والفرسان."},
- {id:"farm",name:"مزرعة القمح",emoji:"🌾",x:730,y:565,w:210,h:125,desc:"تنتج القمح اللازم لإمداد الجيش."},
- {id:"mine",name:"منجم الذهب",emoji:"⛏️",x:70,y:130,w:180,h:130,desc:"مصدر الذهب لتطوير المملكة."},
- {id:"sawmill",name:"ورشة الخشب",emoji:"🪵",x:840,y:145,w:180,h:130,desc:"تنتج الأخشاب اللازمة للبناء."},
- {id:"gate",name:"بوابة المدينة",emoji:"🚪",x:490,y:650,w:220,h:105,desc:"بوابة الدخول إلى مملكتك."}
+ {id:"castle",name:"القصر السلطاني",emoji:"🏰",x:545,y:300,w:230,h:170,desc:"مركز المملكة ومقر القيادة. مستوى القصر يفتح المباني والوحدات."},
+ {id:"barracks",name:"ثكنة المشاة",emoji:"⚔️",x:185,y:365,w:170,h:130,desc:"تدريب جنود المشاة وحماة الأسوار."},
+ {id:"archery",name:"ميدان الرماة",emoji:"🏹",x:285,y:555,w:170,h:125,desc:"تدريب الرماة وحراس الأبراج."},
+ {id:"stable",name:"إسطبل الفرسان",emoji:"🐎",x:835,y:365,w:175,h:130,desc:"تدريب الفرسان ووحدات الصدمة. يتطلب القصر المستوى الثاني."},
+ {id:"farm",name:"مزرعة القمح",emoji:"🌾",x:735,y:565,w:210,h:125,desc:"تنتج القمح اللازم لإمداد الجيش."},
+ {id:"mine",name:"منجم الذهب",emoji:"⛏️",x:65,y:135,w:180,h:130,desc:"مصدر الذهب لتطوير المملكة."},
+ {id:"sawmill",name:"ورشة الخشب",emoji:"🪵",x:845,y:145,w:180,h:130,desc:"تنتج الأخشاب اللازمة للبناء."},
+ {id:"gate",name:"بوابة المدينة",emoji:"🚪",x:490,y:650,w:220,h:105,desc:"البوابة المحصنة والمدخل الرئيسي للمدينة."}
 ];
 function renderHUD(){if(!$("hudGold"))return;$("hudGold").textContent=fmt(s.gold);$("hudWheat").textContent=fmt(s.wheat);$("hudWood").textContent=fmt(s.wood);$("hudPower").textContent=fmt(power());$("hudCommander").textContent="⚔ "+s.commander_name;$("hudLevel").textContent="المستوى "+s.level+" · "+s.kingdom_name;$("hudStageName").textContent=s.stage===4?"اكتملت الحملة":stages[s.stage][0];$("hudStageDesc").textContent=s.stage===4?"واصل تطوير مملكتك.":stages[s.stage][1];$("hudEnemy").textContent=s.stage===4?"—":fmt(stages[s.stage][2]);$("hudCampaignHint").textContent=s.scouted?"تم الاستطلاع؛ يمكنك بدء المواجهة.":"استطلع العدو قبل الهجوم.";}
 function cityRound(x,y,w,h,r,fill,stroke){cityCtx.fillStyle=fill;cityCtx.beginPath();cityCtx.roundRect(x,y,w,h,r);cityCtx.fill();if(stroke){cityCtx.strokeStyle=stroke;cityCtx.lineWidth=4;cityCtx.stroke();}}
@@ -181,7 +183,7 @@ let selectedCityBuilding=null,upgradeFx=null;
 function cityLoop(){cityFrame++;if(s)drawCity();requestAnimationFrame(cityLoop);}
 function openBuildingModal(id){const b=cityBuildings.find(x=>x.id===id);if(!b)return;selectedCityBuilding=id;$("buildingTitle").textContent=b.emoji+" "+b.name;$("buildingInfo").textContent=b.desc;let actions=[];const castleLevel=Number(s.castle_level||1);
 if(["farm","mine","sawmill"].includes(id)){let lv=+s.buildings[id]||1,base=builds.find(x=>x[0]===id),g=Math.ceil(base[3]*1.48**(lv-1)),w=Math.ceil(base[4]*1.48**(lv-1)),wood=Math.ceil(base[5]*1.48**(lv-1)),locked=lv+1>castleLevel;actions.push('<button class="building-tile" data-building-action="build:'+id+'" '+(locked||activeJob?'disabled':'')+'><span class="emoji">⬆️</span><b>ترقية المستوى '+(lv+1)+'</b><small>'+(locked?'🔒 يتطلب القصر المستوى '+(lv+1):cost(g,w,wood)+' · 35 ثانية')+'</small></button>');}
-if(id==="barracks"){actions=troops.map(u=>{const locked=u[0]==="cavalry"&&castleLevel<2;return '<button class="building-tile" data-building-action="train:'+u[0]+'" '+(activeJob||locked?'disabled':'')+'><span class="emoji">'+u[2]+'</span><b>تدريب '+u[1]+'</b><small>'+(locked?'🔒 يتطلب القصر المستوى 2':cost(u[3],u[4],u[5]))+'</small><small>العدد الحالي: '+fmt(s.units[u[0]])+' · '+({infantry:12,archers:16,cavalry:24})[u[0]]+' ثانية</small></button>';});}
+if(["barracks","archery","stable"].includes(id)){const unitType=({barracks:"infantry",archery:"archers",stable:"cavalry"})[id];actions=troops.filter(u=>u[0]===unitType).map(u=>{const locked=u[0]==="cavalry"&&castleLevel<2;return '<button class="building-tile" data-building-action="train:'+u[0]+'" '+(activeJob||locked?'disabled':'')+'><span class="emoji">'+u[2]+'</span><b>تدريب '+u[1]+'</b><small>'+(locked?'🔒 يتطلب القصر المستوى 2':cost(u[3],u[4],u[5]))+'</small><small>العدد الحالي: '+fmt(s.units[u[0]])+' · '+({infantry:12,archers:16,cavalry:24})[u[0]]+' ثانية</small></button>';});}
 if(id==="castle"){let lv=castleLevel,base=builds.find(x=>x[0]==="wall"),g=Math.ceil(base[3]*1.48**(lv-1)),w=Math.ceil(base[4]*1.48**(lv-1)),wood=Math.ceil(base[5]*1.48**(lv-1));actions.push('<button class="building-tile" data-building-action="build:castle" '+(activeJob?'disabled':'')+'><span class="emoji">🏰</span><b>ترقية القصر إلى المستوى '+(lv+1)+'</b><small>'+cost(g,w,wood)+' · '+(60+(lv-1)*25)+' ثانية</small></button>');actions.push('<button class="building-tile" data-open-campaign="1"><span class="emoji">⚔️</span><b>فتح الحملة</b><small>استطلاع ومواجهة</small></button>');}
 if(id==="gate"){let lv=Number(s.buildings.wall||1),base=builds.find(x=>x[0]==="wall"),g=Math.ceil(base[3]*1.48**(lv-1)),w=Math.ceil(base[4]*1.48**(lv-1)),wood=Math.ceil(base[5]*1.48**(lv-1)),locked=lv+1>castleLevel;actions.push('<button class="building-tile" data-building-action="build:wall" '+(activeJob||locked?'disabled':'')+'><span class="emoji">🧱</span><b>تقوية الأسوار إلى المستوى '+(lv+1)+'</b><small>'+(locked?'🔒 يتطلب القصر المستوى '+(lv+1):cost(g,w,wood)+' · '+(60+(lv-1)*25)+' ثانية')+'</small></button>');}
 $("buildingActions").innerHTML=actions.join("");renderJobStatus();$("buildingModal").showModal();}
