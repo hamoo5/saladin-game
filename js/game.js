@@ -223,7 +223,7 @@ function drawWorldMap(){
  x.fillStyle="#466a45";x.font="bold 46px system-ui";x.textAlign="center";x.fillText("مصر",310,520);x.fillText("الشام",820,170);x.fillText("الجزيرة",1320,520);x.fillStyle="#8b6b3f";x.font="bold 26px system-ui";x.fillText("طريق القوافل",780,710);
  const icon={gold:"◆",wheat:"🌾",wood:"🌲",bandit:"⚔"},labelBoxes=[];
  const placeMapLabel=(text,cx,cy,important=false)=>{
-  if(!important&&worldView.scale<1.28)return;
+  if(!important&&worldView.scale<1.4)return;
   x.font=important?"bold 21px system-ui":"bold 17px system-ui";
   const width=Math.min(290,x.measureText(text).width+18),height=30;
   const offsets=[[0,62],[0,-48],[72,8],[-72,8]];
@@ -243,7 +243,7 @@ function drawWorldMap(){
   x.save();if(sel){x.strokeStyle="#fff2a2";x.lineWidth=8;x.beginPath();x.arc(lx,ly,55,0,7);x.stroke();}
   x.fillStyle=l.type==="gold"?"#d7a62f":l.type==="wheat"?"#c7a64d":l.type==="wood"?"#34764b":"#873b31";x.beginPath();x.arc(lx,ly,38,0,7);x.fill();x.strokeStyle="#f5e3b4";x.lineWidth=4;x.stroke();
   x.fillStyle="#fff4d5";x.font="bold 34px system-ui";x.textAlign="center";x.textBaseline="alphabetic";x.fillText(icon[l.type]||"◆",lx,ly+11);
-  if(sel||worldView.scale>=1.28)placeMapLabel(l.name,lx,ly+42,sel);
+  if(sel||worldView.scale>=1.4)placeMapLabel(l.name,lx,ly+42,sel);
   if(sel)placeMapLabel(busy?"مشغول":cool?"يتجدد":"متاح · المستوى "+l.level,lx,ly+90,true);
   x.restore();
  }
@@ -254,7 +254,7 @@ function drawWorldMap(){
   if(shield){x.strokeStyle="#51b7ed";x.lineWidth=5;x.beginPath();x.arc(px,py,54,0,7);x.stroke();}
   x.fillStyle=own?"#a94332":"#315d3d";x.beginPath();x.roundRect(px-35,py-34,70,68,12);x.fill();x.strokeStyle="#e9d3a1";x.lineWidth=3;x.stroke();
   x.fillStyle="#fff0c8";x.font="bold 42px system-ui";x.textAlign="center";x.fillText("♜",px,py+14);
-  if(own||sel||worldView.scale>=1.28)placeMapLabel((own?"مملكتك · ":"")+p.kingdom_name,px,py+58,own||sel);
+  if(own||sel||worldView.scale>=1.4)placeMapLabel((own?"مملكتك · ":"")+p.kingdom_name,px,py+58,own||sel);
   if(sel)placeMapLabel((p.tribe_name?"["+p.tribe_name+"] ":"")+"القلعة "+(p.castle_level||1),px,py+103,true);
  }
  for(const m of worldMarches){
@@ -322,7 +322,7 @@ async function dispatchWorldMarch(type){
 function setupWorldMapControls(){
  const c=$("worldMapCanvas");if(!c||c.dataset.controlsReady)return;c.dataset.controlsReady="1";
  const point=e=>{const r=c.getBoundingClientRect();return {x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};};
- const hit=(x,y)=>{const rawX=(x-worldView.x)/(worldView.scale*1.2),rawY=(y-worldView.y)/(worldView.scale*1.2),wx=800+(rawX-800)/1.24,wy=500+(rawY-500)/1.24;let best=null,dist=Infinity;
+ const hit=(x,y)=>{const rawX=(x-worldView.x)/(worldView.scale*1.25),rawY=(y-worldView.y)/(worldView.scale*1.25),wx=800+(rawX-800)/1.24,wy=500+(rawY-500)/1.24;let best=null,dist=Infinity;
   for(const l of worldLocations){const d=Math.hypot(wx-l.x,wy-l.y);if(d<72&&d<dist){best={kind:"location",id:l.id};dist=d;}}
   for(const p of worldMapPlayers){if(p.user_id===s?.user_id)continue;const d=Math.hypot(wx-p.x,wy-p.y);if(d<82&&d<dist){best={kind:"player",id:p.user_id};dist=d;}}
   return best;
@@ -425,7 +425,7 @@ function nearestWorldTarget(type,level){
 }
 function focusWorldTarget(target,type){
  if(!target)return;selectedWorldTarget={kind:type==="player"?"player":"location",data:target};selectedWorldId=type==="player"?target.user_id:null;
- const c=$("worldMapCanvas"),wx=800+(Number(target.x)-800)*1.24,wy=500+(Number(target.y)-500)*1.24;worldView.scale=1.45;worldView.x=c.width/2-wx*1.2*worldView.scale;worldView.y=c.height/2-wy*1.2*worldView.scale;
+ const c=$("worldMapCanvas"),wx=800+(Number(target.x)-800)*1.24,wy=500+(Number(target.y)-500)*1.24;worldView.scale=1.45;worldView.x=c.width/2-wx*1.25*worldView.scale;worldView.y=c.height/2-wy*1.25*worldView.scale;
  drawWorldMap();renderSelectedWorldTarget();$("worldSearchStatus").textContent="تم تحديد أقرب هدف: "+(target.name||target.kingdom_name)+" · المستوى "+(target.level||target.castle_level||1);
 }
 async function loadWorldChat(){try{const r=await db.rpc("get_world_chat");if(r.error)throw r.error;const rows=r.data||[];$("worldChatMessages").innerHTML=rows.length?rows.slice().reverse().map(x=>'<div class="world-chat-line"><b>'+esc(x.name)+'</b>'+esc(x.message)+'</div>').join(""):'<div class="muted">ابدأ أول رسالة في العالم.</div>';}catch(e){$("worldChatMessages").textContent="الدردشة غير متاحة حالياً";}}
