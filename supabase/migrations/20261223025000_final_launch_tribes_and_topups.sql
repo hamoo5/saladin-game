@@ -120,7 +120,8 @@ create policy topup_insert_own on public.topup_requests for insert to authentica
 drop policy if exists topup_read_own on public.topup_requests;
 create policy topup_read_own on public.topup_requests for select to authenticated using(user_id=(select auth.uid()));
 
-create or replace function public.submit_topup_request(p_package_key text,p_payment_method text,p_payment_reference text)
+create index if not exists topup_requests_user_id_idx on public.topup_requests(user_id);
+create or replace function private.submit_topup_request(p_package_key text,p_payment_method text,p_payment_reference text)
 returns uuid language plpgsql security definer set search_path=public,pg_temp as $$
 declare v_id uuid;
 begin
@@ -132,6 +133,10 @@ begin
  values(auth.uid(),p_package_key,p_payment_method,trim(p_payment_reference)) returning id into v_id;
  return v_id;
 end; $$;
+create or replace function public.submit_topup_request(p_package_key text,p_payment_method text,p_payment_reference text)
+returns uuid language sql security invoker set search_path=public,pg_temp as $$
+ select private.submit_topup_request(p_package_key,p_payment_method,p_payment_reference)
+$$;
 
 create or replace function private.admin_list_topups()
 returns table(id uuid,user_id uuid,commander_name text,kingdom_name text,package_key text,payment_method text,payment_reference text,status text,created_at timestamptz)
