@@ -199,7 +199,7 @@ function openArmyModal(){
 }
 async function openAchievements(){try{const r=await db.rpc("get_commander_achievements");if(r.error)throw r.error;const rows=r.data||[];$("achievementsList").innerHTML=rows.map(a=>{const done=Number(a.progress)>=Number(a.target),claimed=!!a.claimed;return '<article class="achievement-card"><div><b>🏅 '+esc(a.title)+'</b><small>'+esc(a.description)+'</small><small>التقدم: '+fmt(a.progress)+' / '+fmt(a.target)+' · المكافأة '+fmt(a.reward)+' ذهب</small></div><button class="btn '+(done&&!claimed?"gold":"ghost")+'" data-claim-achievement="'+esc(a.key)+'" '+(!done||claimed?"disabled":"")+'>'+(claimed?"تم الاستلام":done?"استلام الذهب":"غير مكتمل")+'</button></article>'}).join("");if(!$("achievementsModal").open)$("achievementsModal").showModal();}catch(e){msg("تعذر تحميل الإنجازات",e.message);}}
 async function openTribeModal(){try{await loadWorld();$("hudTribesList").innerHTML=$("tribesList").innerHTML;$("hudTribeRankList").innerHTML=$("tribeRankList").innerHTML;$("tribeModal").showModal();}catch(e){msg("تعذر تحميل القبائل",e.message);}}
-function centerWorldOnPlayer(){const c=$("worldMapCanvas");if(!c)return;const p=worldMapPlayers.find(x=>x.user_id===s?.user_id);if(!p){worldView={x:0,y:0,scale:1.15};return;}worldView.scale=1.15;worldView.x=c.width/2-p.x*1.2*worldView.scale;worldView.y=c.height/2-p.y*1.2*worldView.scale;}
+function centerWorldOnPlayer(){const c=$("worldMapCanvas");if(!c)return;const p=worldMapPlayers.find(x=>x.user_id===s?.user_id);if(!p){worldView={x:0,y:0,scale:1.15};return;}worldView.scale=1.15;worldView.x=c.width/2-(800+(p.x-800)*1.12)*1.2*worldView.scale;worldView.y=c.height/2-(500+(p.y-500)*1.12)*1.2*worldView.scale;}
 async function openMail(){await loadWorld();$("mailReportsList").innerHTML=$("reportsList").innerHTML;$("mailModal").showModal();}
 async function openWorldModal(){try{await loadWorld();renderWorldPlayerList();renderSelectedWorldTarget();renderMarchList();renderShieldStatus();setupWorldMapControls();centerWorldOnPlayer();$("worldMapModal").showModal();drawWorldMap();}catch(e){msg("تعذر فتح خريطة العالم",e.message);}}
 function renderShieldStatus(){const active=s?.peace_shield_until&&new Date(s.peace_shield_until)>new Date();if($("shieldStatus"))$("shieldStatus").textContent=active?"درعك الأزرق يحمي القلعة حتى "+new Date(s.peace_shield_until).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}):"قلعتك غير محمية حالياً.";}
@@ -242,7 +242,7 @@ function drawWorldMap(){
  }
  for(const m of worldMarches){
   const returning=m.status==="returning",gathering=m.status==="gathering";
-  x.strokeStyle=returning?"#2d754b":"#a34431";x.lineWidth=7;x.setLineDash([18,13]);x.beginPath();x.moveTo(m.origin_x,m.origin_y);x.lineTo(m.target_x,m.target_y);x.stroke();x.setLineDash([]);
+  x.strokeStyle=returning?"#2d754b":"#a34431";x.lineWidth=7;x.setLineDash([18,13]);x.beginPath();x.moveTo(800+(m.origin_x-800)*1.12,500+(m.origin_y-500)*1.12);x.lineTo(800+(m.target_x-800)*1.12,500+(m.target_y-500)*1.12);x.stroke();x.setLineDash([]);
   let a,b,pct;
   if(returning){a={x:m.target_x,y:m.target_y};b={x:m.origin_x,y:m.origin_y};pct=Math.max(0,Math.min(1,(now-new Date(m.gather_until).getTime())/(new Date(m.returns_at).getTime()-new Date(m.gather_until).getTime())));}
   else if(gathering){a=b={x:m.target_x,y:m.target_y};pct=1;}
