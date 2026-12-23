@@ -85,8 +85,8 @@ begin
  select * into a from public.commanders where user_id=v_user; if not found then raise exception 'أنشئ مملكتك أولاً.'; end if;
  select * into d from public.commanders where user_id=p_target_user_id; if not found then raise exception 'المملكة المستهدفة غير موجودة.'; end if;
  if a.last_pvp_at is not null and a.last_pvp_at>now()-interval '5 minutes' then raise exception 'انتظر خمس دقائق قبل الهجوم التالي.'; end if;
- select coalesce(t.bonus_percent,0) into abonus from public.tribe_members tm join public.tribes t on t.id=tm.tribe_id where tm.user_id=v_user;
- select coalesce(t.bonus_percent,0) into dbonus from public.tribe_members tm join public.tribes t on t.id=tm.tribe_id where tm.user_id=p_target_user_id;
+ select coalesce((select t.bonus_percent from public.tribe_members tm join public.tribes t on t.id=tm.tribe_id where tm.user_id=v_user),0) into abonus;
+ select coalesce((select t.bonus_percent from public.tribe_members tm join public.tribes t on t.id=tm.tribe_id where tm.user_id=p_target_user_id),0) into dbonus;
  abase:=coalesce((a.units->>'infantry')::integer,0)*12+coalesce((a.units->>'archers')::integer,0)*17+coalesce((a.units->>'cavalry')::integer,0)*32+floor(coalesce((a.buildings->>'wall')::integer,1)*35*0.25);
  dbase:=coalesce((d.units->>'infantry')::integer,0)*12+coalesce((d.units->>'archers')::integer,0)*17+coalesce((d.units->>'cavalry')::integer,0)*32+floor(coalesce((d.buildings->>'wall')::integer,1)*35*0.25);
  ap:=round(abase*(1+abonus/100.0))::integer; dp:=round(dbase*(1+dbonus/100.0))::integer; won:=ap>dp;
