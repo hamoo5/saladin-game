@@ -199,7 +199,7 @@ function openArmyModal(){
 }
 async function openAchievements(){try{const r=await db.rpc("get_commander_achievements");if(r.error)throw r.error;const rows=r.data||[];$("achievementsList").innerHTML=rows.map(a=>{const done=Number(a.progress)>=Number(a.target),claimed=!!a.claimed;return '<article class="achievement-card"><div><b>🏅 '+esc(a.title)+'</b><small>'+esc(a.description)+'</small><small>التقدم: '+fmt(a.progress)+' / '+fmt(a.target)+' · المكافأة '+fmt(a.reward)+' ذهب</small></div><button class="btn '+(done&&!claimed?"gold":"ghost")+'" data-claim-achievement="'+esc(a.key)+'" '+(!done||claimed?"disabled":"")+'>'+(claimed?"تم الاستلام":done?"استلام الذهب":"غير مكتمل")+'</button></article>'}).join("");if(!$("achievementsModal").open)$("achievementsModal").showModal();}catch(e){msg("تعذر تحميل الإنجازات",e.message);}}
 async function openTribeModal(){try{await loadWorld();$("hudTribesList").innerHTML=$("tribesList").innerHTML;$("hudTribeRankList").innerHTML=$("tribeRankList").innerHTML;$("tribeModal").showModal();}catch(e){msg("تعذر تحميل القبائل",e.message);}}
-function centerWorldOnPlayer(){const c=$("worldMapCanvas");if(!c)return;const p=worldMapPlayers.find(x=>x.user_id===s?.user_id);if(!p){worldView={x:0,y:0,scale:1.15};return;}worldView.scale=1.15;worldView.x=c.width/2-(800+(p.x-800)*1.12)*1.2*worldView.scale;worldView.y=c.height/2-(500+(p.y-500)*1.12)*1.2*worldView.scale;}
+function centerWorldOnPlayer(){const c=$("worldMapCanvas");if(!c)return;const p=worldMapPlayers.find(x=>x.user_id===s?.user_id);if(!p){worldView={x:0,y:0,scale:1.15};return;}worldView.scale=1.32;worldView.x=c.width/2-(800+(p.x-800)*1.24)*1.25*worldView.scale;worldView.y=c.height/2-(500+(p.y-500)*1.24)*1.25*worldView.scale;}
 async function openMail(){await loadWorld();$("mailReportsList").innerHTML=$("reportsList").innerHTML;$("mailModal").showModal();}
 async function openWorldModal(){try{await loadWorld();renderWorldPlayerList();renderSelectedWorldTarget();renderMarchList();renderShieldStatus();setupWorldMapControls();centerWorldOnPlayer();$("worldMapModal").showModal();drawWorldMap();}catch(e){msg("تعذر فتح خريطة العالم",e.message);}}
 function renderShieldStatus(){const active=s?.peace_shield_until&&new Date(s.peace_shield_until)>new Date();if($("shieldStatus"))$("shieldStatus").textContent=active?"درعك الأزرق يحمي القلعة حتى "+new Date(s.peace_shield_until).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}):"قلعتك غير محمية حالياً.";}
@@ -209,7 +209,7 @@ function renderWorldPlayerList(){
 }
 function worldNow(){return Date.now()+worldServerOffset;}
 function drawWorldMap(){
- const c=$("worldMapCanvas");if(!c)return;const x=c.getContext("2d"),w=c.width,h=c.height,now=worldNow(),mapScale=1.2;
+ const c=$("worldMapCanvas");if(!c)return;const x=c.getContext("2d"),w=c.width,h=c.height,now=worldNow(),mapScale=1.25;
  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);
  const bg=x.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#b8c58a");bg.addColorStop(.42,"#d8c38b");bg.addColorStop(1,"#a98758");x.fillStyle=bg;x.fillRect(0,0,w,h);
  x.save();x.translate(worldView.x,worldView.y);x.scale(worldView.scale*mapScale,worldView.scale*mapScale);
@@ -221,33 +221,50 @@ function drawWorldMap(){
  for(let i=0;i<48;i++){let xx=(i*317)%1580+10,yy=(i*191)%960+20;x.fillStyle=i%3?"#8d9b65":"#9eaa72";x.beginPath();x.ellipse(xx,yy,42+(i%5)*9,17+(i%4)*5,(i%7)*.2,0,Math.PI*2);x.fill();x.strokeStyle="#778653";x.lineWidth=2;x.stroke();}
  for(let i=0;i<60;i++){let xx=(i*173)%1580+10,yy=(i*257)%960+20;if(i%4===0){x.fillStyle="#547449";x.beginPath();x.arc(xx,yy,12,0,7);x.fill();x.fillStyle="#725235";x.fillRect(xx-3,yy+7,6,12);}}
  x.fillStyle="#466a45";x.font="bold 46px system-ui";x.textAlign="center";x.fillText("مصر",310,520);x.fillText("الشام",820,170);x.fillText("الجزيرة",1320,520);x.fillStyle="#8b6b3f";x.font="bold 26px system-ui";x.fillText("طريق القوافل",780,710);
- const icon={gold:"◆",wheat:"🌾",wood:"🌲",bandit:"⚔"};
+ const icon={gold:"◆",wheat:"🌾",wood:"🌲",bandit:"⚔"},labelBoxes=[];
+ const placeMapLabel=(text,cx,cy,important=false)=>{
+  if(!important&&worldView.scale<1.28)return;
+  x.font=important?"bold 21px system-ui":"bold 17px system-ui";
+  const width=Math.min(290,x.measureText(text).width+18),height=30;
+  const offsets=[[0,62],[0,-48],[72,8],[-72,8]];
+  for(const [ox,oy] of offsets){
+   const bx=cx+ox-width/2,by=cy+oy-height/2;
+   const overlaps=labelBoxes.some(b=>bx<b.x+b.w+10&&bx+width+10>b.x&&by<b.y+b.h+7&&by+height+7>b.y);
+   if(overlaps&&!important)continue;
+   x.fillStyle=important?"#10291ff0":"#10291fdc";x.beginPath();x.roundRect(bx,by,width,height,8);x.fill();
+   x.strokeStyle=important?"#e5c66d":"#e6d5a5";x.lineWidth=1.5;x.stroke();
+   x.fillStyle="#fff1c9";x.textAlign="center";x.textBaseline="middle";x.fillText(text,bx+width/2,by+height/2);
+   labelBoxes.push({x:bx,y:by,w:width,h:height});return;
+  }
+ };
  for(const l of worldLocations){
-  const lx=800+(l.x-800)*1.12,ly=500+(l.y-500)*1.12;
+  const lx=800+(l.x-800)*1.24,ly=500+(l.y-500)*1.24;
   const busy=l.occupied&&new Date(l.occupied_until)>new Date(now),cool=new Date(l.available_at)>new Date(now),sel=selectedWorldTarget?.kind==="location"&&selectedWorldTarget.data.id===l.id;
   x.save();if(sel){x.strokeStyle="#fff2a2";x.lineWidth=8;x.beginPath();x.arc(lx,ly,55,0,7);x.stroke();}
   x.fillStyle=l.type==="gold"?"#d7a62f":l.type==="wheat"?"#c7a64d":l.type==="wood"?"#34764b":"#873b31";x.beginPath();x.arc(lx,ly,38,0,7);x.fill();x.strokeStyle="#f5e3b4";x.lineWidth=4;x.stroke();
-  x.fillStyle="#fff4d5";x.font="bold 34px system-ui";x.textAlign="center";x.fillText(icon[l.type]||"◆",lx,ly+11);
-  if(sel||worldView.scale>=1.42){x.font="bold 25px system-ui";x.fillStyle="#243528";x.fillText(l.name,lx,ly+68);}
-  x.font="bold 19px system-ui";x.fillStyle=busy?"#8b3027":cool?"#765f42":"#fff4d5";x.fillText(busy?"مشغول":cool?"تجدد":"م "+l.level,lx,ly+94);x.restore();
+  x.fillStyle="#fff4d5";x.font="bold 34px system-ui";x.textAlign="center";x.textBaseline="alphabetic";x.fillText(icon[l.type]||"◆",lx,ly+11);
+  if(sel||worldView.scale>=1.28)placeMapLabel(l.name,lx,ly+42,sel);
+  if(sel)placeMapLabel(busy?"مشغول":cool?"يتجدد":"متاح · المستوى "+l.level,lx,ly+90,true);
+  x.restore();
  }
  for(const p of worldMapPlayers){
-  const px=800+(p.x-800)*1.12,py=500+(p.y-500)*1.12;
+  const px=800+(p.x-800)*1.24,py=500+(p.y-500)*1.24;
   const own=p.user_id===s?.user_id,shield=p.shield_until&&new Date(p.shield_until)>new Date(),sel=selectedWorldTarget?.kind==="player"&&selectedWorldTarget.data.user_id===p.user_id;
   if(sel){x.strokeStyle="#fff2a2";x.lineWidth=8;x.beginPath();x.arc(px,py,66,0,7);x.stroke();}
   if(shield){x.strokeStyle="#51b7ed";x.lineWidth=5;x.beginPath();x.arc(px,py,54,0,7);x.stroke();}
   x.fillStyle=own?"#a94332":"#315d3d";x.beginPath();x.roundRect(px-35,py-34,70,68,12);x.fill();x.strokeStyle="#e9d3a1";x.lineWidth=3;x.stroke();
   x.fillStyle="#fff0c8";x.font="bold 42px system-ui";x.textAlign="center";x.fillText("♜",px,py+14);
-  if(own||sel||worldView.scale>=1.42){x.fillStyle="#233326";x.font="bold 27px system-ui";x.fillText((own?"مملكتك · ":"")+p.kingdom_name,px,py+76);x.fillStyle="#fff4d5";x.font="22px system-ui";x.fillText((p.tribe_name?"["+p.tribe_name+"] ":"")+"القلعة "+(p.castle_level||1),px,py+103);}
+  if(own||sel||worldView.scale>=1.28)placeMapLabel((own?"مملكتك · ":"")+p.kingdom_name,px,py+58,own||sel);
+  if(sel)placeMapLabel((p.tribe_name?"["+p.tribe_name+"] ":"")+"القلعة "+(p.castle_level||1),px,py+103,true);
  }
  for(const m of worldMarches){
   const returning=m.status==="returning",gathering=m.status==="gathering";
-  x.strokeStyle=returning?"#2d754b":"#a34431";x.lineWidth=7;x.setLineDash([18,13]);x.beginPath();x.moveTo(800+(m.origin_x-800)*1.12,500+(m.origin_y-500)*1.12);x.lineTo(800+(m.target_x-800)*1.12,500+(m.target_y-500)*1.12);x.stroke();x.setLineDash([]);
+  x.strokeStyle=returning?"#2d754b":"#a34431";x.lineWidth=7;x.setLineDash([18,13]);x.beginPath();x.moveTo(800+(m.origin_x-800)*1.24,500+(m.origin_y-500)*1.24);x.lineTo(800+(m.target_x-800)*1.24,500+(m.target_y-500)*1.24);x.stroke();x.setLineDash([]);
   let a,b,pct;
   if(returning){a={x:m.target_x,y:m.target_y};b={x:m.origin_x,y:m.origin_y};pct=Math.max(0,Math.min(1,(now-new Date(m.gather_until).getTime())/(new Date(m.returns_at).getTime()-new Date(m.gather_until).getTime())));}
   else if(gathering){a=b={x:m.target_x,y:m.target_y};pct=1;}
   else{a={x:m.origin_x,y:m.origin_y};b={x:m.target_x,y:m.target_y};pct=Math.max(0,Math.min(1,(now-new Date(m.depart_at).getTime())/(new Date(m.arrives_at).getTime()-new Date(m.depart_at).getTime())));}
-  const mx=800+(a.x+(b.x-a.x)*pct-800)*1.12,my=500+(a.y+(b.y-a.y)*pct-500)*1.12,pulse=3+Math.sin(performance.now()/170)*3;
+  const mx=800+(a.x+(b.x-a.x)*pct-800)*1.24,my=500+(a.y+(b.y-a.y)*pct-500)*1.24,pulse=3+Math.sin(performance.now()/170)*3;
   x.fillStyle="#f6d46b55";x.beginPath();x.arc(mx,my,28+pulse,0,7);x.fill();
   x.fillStyle="#fff1b7";x.beginPath();x.arc(mx,my,24,0,7);x.fill();x.strokeStyle="#8e3b2d";x.lineWidth=5;x.stroke();
   x.fillStyle="#8b2f24";x.font="bold 42px system-ui";x.textAlign="center";x.fillText("♞",mx,my+14);
@@ -305,7 +322,7 @@ async function dispatchWorldMarch(type){
 function setupWorldMapControls(){
  const c=$("worldMapCanvas");if(!c||c.dataset.controlsReady)return;c.dataset.controlsReady="1";
  const point=e=>{const r=c.getBoundingClientRect();return {x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};};
- const hit=(x,y)=>{const rawX=(x-worldView.x)/(worldView.scale*1.2),rawY=(y-worldView.y)/(worldView.scale*1.2),wx=800+(rawX-800)/1.12,wy=500+(rawY-500)/1.12;let best=null,dist=Infinity;
+ const hit=(x,y)=>{const rawX=(x-worldView.x)/(worldView.scale*1.2),rawY=(y-worldView.y)/(worldView.scale*1.2),wx=800+(rawX-800)/1.24,wy=500+(rawY-500)/1.24;let best=null,dist=Infinity;
   for(const l of worldLocations){const d=Math.hypot(wx-l.x,wy-l.y);if(d<72&&d<dist){best={kind:"location",id:l.id};dist=d;}}
   for(const p of worldMapPlayers){if(p.user_id===s?.user_id)continue;const d=Math.hypot(wx-p.x,wy-p.y);if(d<82&&d<dist){best={kind:"player",id:p.user_id};dist=d;}}
   return best;
@@ -314,7 +331,7 @@ function setupWorldMapControls(){
  c.addEventListener("pointermove",e=>{if(!worldPointers.has(e.pointerId))return;worldPointers.set(e.pointerId,point(e));const a=[...worldPointers.values()];if(a.length>=2&&worldGesture?.type==="pinch"){const mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2},dist=Math.max(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y));worldView.scale=Math.max(.38,Math.min(2.4,worldGesture.scale*dist/worldGesture.distance));worldView.x=mid.x-worldGesture.worldX*worldView.scale;worldView.y=mid.y-worldGesture.worldY*worldView.scale;drawWorldMap();return;}if(a.length===1&&worldGesture?.type==="pan"){const p=a[0],dx=p.x-worldGesture.start.x,dy=p.y-worldGesture.start.y;if(Math.abs(dx)+Math.abs(dy)>8)worldGesture.moved=true;worldView.x=worldGesture.ox+dx;worldView.y=worldGesture.oy+dy;drawWorldMap();}});
  const end=e=>{const was=worldGesture;worldPointers.delete(e.pointerId);if(worldPointers.size===0){if(was?.type==="pan"&&!was.moved){const p=point(e),h=hit(p.x,p.y);if(h?.kind==="location")selectWorldLocation(h.id);else if(h?.kind==="player")selectWorldPlayer(h.id);}worldGesture=null;}else if(worldPointers.size===1){const p=[...worldPointers.values()][0];worldGesture={type:"pan",start:p,ox:worldView.x,oy:worldView.y,moved:true};}};
  c.addEventListener("pointerup",end);c.addEventListener("pointercancel",end);
- c.addEventListener("wheel",e=>{e.preventDefault();const p=point(e),before=worldView.scale;worldView.scale=Math.max(.38,Math.min(2.4,before*(e.deltaY<0?1.12:.89)));worldView.x=p.x-(p.x-worldView.x)*worldView.scale/before;worldView.y=p.y-(p.y-worldView.y)*worldView.scale/before;drawWorldMap();},{passive:false});
+ c.addEventListener("wheel",e=>{e.preventDefault();const p=point(e),before=worldView.scale;worldView.scale=Math.max(.38,Math.min(2.4,before*(e.deltaY<0?1.24:.89)));worldView.x=p.x-(p.x-worldView.x)*worldView.scale/before;worldView.y=p.y-(p.y-worldView.y)*worldView.scale/before;drawWorldMap();},{passive:false});
 }
 function tickWorldUI(){
  if(!$("worldMapModal")?.open)return;
@@ -408,7 +425,7 @@ function nearestWorldTarget(type,level){
 }
 function focusWorldTarget(target,type){
  if(!target)return;selectedWorldTarget={kind:type==="player"?"player":"location",data:target};selectedWorldId=type==="player"?target.user_id:null;
- const c=$("worldMapCanvas"),wx=800+(Number(target.x)-800)*1.12,wy=500+(Number(target.y)-500)*1.12;worldView.scale=1.45;worldView.x=c.width/2-wx*1.2*worldView.scale;worldView.y=c.height/2-wy*1.2*worldView.scale;
+ const c=$("worldMapCanvas"),wx=800+(Number(target.x)-800)*1.24,wy=500+(Number(target.y)-500)*1.24;worldView.scale=1.45;worldView.x=c.width/2-wx*1.2*worldView.scale;worldView.y=c.height/2-wy*1.2*worldView.scale;
  drawWorldMap();renderSelectedWorldTarget();$("worldSearchStatus").textContent="تم تحديد أقرب هدف: "+(target.name||target.kingdom_name)+" · المستوى "+(target.level||target.castle_level||1);
 }
 async function loadWorldChat(){try{const r=await db.rpc("get_world_chat");if(r.error)throw r.error;const rows=r.data||[];$("worldChatMessages").innerHTML=rows.length?rows.slice().reverse().map(x=>'<div class="world-chat-line"><b>'+esc(x.name)+'</b>'+esc(x.message)+'</div>').join(""):'<div class="muted">ابدأ أول رسالة في العالم.</div>';}catch(e){$("worldChatMessages").textContent="الدردشة غير متاحة حالياً";}}
