@@ -278,6 +278,14 @@ begin
         wheat=greatest(0,wheat-15),scouted=false
         where user_id=v_user returning * into v_row;
     end if;
+  if p_action='battle' and jsonb_typeof(v_row.active_leaders)='array' then
+    for v_key in select jsonb_array_elements_text(v_row.active_leaders) loop
+      update public.commanders
+      set leader_xp=jsonb_set(coalesce(leader_xp,'{}'::jsonb),array[v_key],
+        to_jsonb(coalesce((leader_xp->>v_key)::int,0)+case when v_row.stage>v_stage then 25 else 10 end),true)
+      where user_id=v_user returning * into v_row;
+    end loop;
+  end if;
   else
     raise exception 'عملية غير مدعومة';
   end if;
