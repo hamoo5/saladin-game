@@ -1,0 +1,25 @@
+{
+  "name": "صلاح الدين الأيوبي | قائد الحملة",
+  "short_name": "قائد الحملة",
+  "description": "لعبة استراتيجية تاريخية في عصر صلاح الدين الأيوبي.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "portrait",
+  "background_color": "#10291f",
+  "theme_color": "#10291f",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
