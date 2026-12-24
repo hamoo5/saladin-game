@@ -161,6 +161,14 @@ function drawBuildingArt(b){
   c.fillStyle="#3c2b20";c.beginPath();c.moveTo(cx-37,ground+20);c.lineTo(cx-37,ground-40);c.quadraticCurveTo(cx,ground-91,cx+37,ground-40);c.lineTo(cx+37,ground+20);c.fill();
   c.fillStyle="#8a5a31";c.fillRect(cx-31,ground-35,62,54);c.strokeStyle="#d4b26c";c.lineWidth=4;for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(cx+i*12,ground-32);c.lineTo(cx+i*12,ground+18);c.stroke();}
   flag(cx-63,ground-118,"#a83d31");flag(cx+63,ground-118,"#d2aa46");
+ }else{
+  diamond(cx,ground+2,b.w*1.08,b.w*.46,"#6c5134");
+  prism(cx,ground-39,b.w*.72,72,54,"#b79b6a","#87613c","#543b28");
+  if(b.id==="academy"||b.id==="beast_palace"){prism(cx,ground-83,b.w*.34,50,44,"#d1b06a","#98713e","#614324");dome(cx,ground-112,b.w*.18,25);dome(cx-b.w*.22,ground-86,13,17);dome(cx+b.w*.22,ground-86,13,17);}
+  if(b.id==="forge"){c.fillStyle="#d86c2f";c.beginPath();c.ellipse(cx,ground-20,18,21,0,0,7);c.fill();c.fillStyle="#ffcf68";c.beginPath();c.ellipse(cx,ground-20,8,12,0,0,7);c.fill();prism(cx+b.w*.22,ground-80,24,22,50,"#76604b","#51402f","#30251c");}
+  if(b.id==="market"){for(let i=0;i<3;i++){const tx=cx-b.w*.25+i*b.w*.25;poly([[tx-22,ground-49],[tx,ground-79],[tx+22,ground-49]],i%2?"#8b3f32":"#b68a3c","#e5c47b",2);}}
+  if(b.id==="siege_workshop"){const wx=cx,wy=ground-68;c.strokeStyle="#d7b46b";c.lineWidth=7;c.beginPath();c.moveTo(wx-35,wy+35);c.lineTo(wx+35,wy-25);c.moveTo(wx-22,wy-15);c.lineTo(wx+25,wy+36);c.stroke();c.beginPath();c.arc(wx+25,wy-28,10,0,7);c.fillStyle="#a6a39c";c.fill();}
+  for(const tx of [cx-b.w*.34,cx+b.w*.34])flag(tx,ground-90,tx<cx?"#9b3c30":"#d0a54d");
  }
  c.restore();
  const level="المستوى "+(b.id==="castle"?(s.castle_level||1):(s.buildings[b.id]||1));
