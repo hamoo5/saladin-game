@@ -315,6 +315,7 @@ function drawWorldMap(){
   x.fillStyle="#fff1b7";x.beginPath();x.arc(mx,my,24,0,7);x.fill();x.strokeStyle="#8e3b2d";x.lineWidth=5;x.stroke();
   x.fillStyle="#8b2f24";x.font="bold 42px system-ui";x.textAlign="center";x.fillText("♞",mx,my+14);
   x.fillStyle="#25372a";x.font="bold 21px system-ui";x.fillText(returning?"عودة الفيلق":gathering?"جمع الموارد":"فيلق متحرك",mx,my-37);
+  if(returning&&m.type!=="gather"){const elapsed=now-new Date(m.gather_until).getTime();if(elapsed>=0&&elapsed<2600){const tx=800+(m.target_x-800)*1.24,ty=500+(m.target_y-500)*1.24,pulse=elapsed/2600;x.save();x.globalAlpha=1-pulse;x.translate(tx,ty);x.rotate(Math.sin(performance.now()/65)*.22);x.strokeStyle="#fff0a0";x.lineWidth=6;x.shadowColor="#ffb53d";x.shadowBlur=18;x.beginPath();x.moveTo(-22,-22);x.lineTo(22,22);x.moveTo(22,-22);x.lineTo(-22,22);x.stroke();x.fillStyle="#ffe18a";x.font="bold 22px system-ui";x.textAlign="center";x.fillText("⚔ اشتباك",0,-42-pulse*18);x.restore();}}
  }
  x.restore();
 }
