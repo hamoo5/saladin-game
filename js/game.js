@@ -432,7 +432,10 @@ async function openCampaignScreen(){
   if(r.error)throw r.error;if(h.error)throw h.error;
   campaignStateCache=r.data||{};campaignHeroCache=(h.data?.heroes||[]).filter(x=>x.owned);
   campaignSelectedStage=Math.max(1,Math.min(campaignSelectedStage,Number(campaignStateCache.unlocked_stage||1)));
+  let recovered=null;
+  if(campaignStateCache.active_battle){const settled=await db.rpc("resolve_campaign_battle");if(!settled.error){recovered=settled.data;const latest=await db.rpc("get_campaign_state");if(!latest.error)campaignStateCache=latest.data;}}
   renderCampaignScreen();$("campaignModal").showModal();
+  if(recovered)msg(recovered.result==="victory"?"اكتملت المعركة أثناء غيابك":"انتهت المعركة",recovered.result==="victory"?"تم تسجيل الانتصار وحفظ مكافآتك في المملكة.":"لم يتحقق النصر، ولم تُخصم أي قوات من جيشك.");
  }catch(e){msg("تعذر فتح الحملة التاريخية",e.message);}
 }
 function campaignSelectedData(){return (campaignStateCache?.stages||[]).find(x=>Number(x.stage_no)===Number(campaignSelectedStage));}
