@@ -58,11 +58,11 @@ const cityBuildings=[
 function renderHUD(){if(!$("hudGold"))return;$("hudGold").textContent=fmt(s.gold);if($("hudIron"))$("hudIron").textContent=fmt(s.iron||0);$("hudWheat").textContent=fmt(s.wheat);$("hudWood").textContent=fmt(s.wood);if($("hudIron"))$("hudIron").textContent=fmt(s.iron||0);if($("hudGems"))$("hudGems").textContent=fmt(s.gems||0);$("hudPower").textContent=fmt(power());$("hudCommander").textContent="⚔ "+s.commander_name;$("hudLevel").textContent="المستوى "+s.level+" · "+s.kingdom_name;}
 function cityRound(x,y,w,h,r,fill,stroke){cityCtx.fillStyle=fill;cityCtx.beginPath();cityCtx.roundRect(x,y,w,h,r);cityCtx.fill();if(stroke){cityCtx.strokeStyle=stroke;cityCtx.lineWidth=4;cityCtx.stroke();}}
 function drawCity(){const c=cityCtx; c.clearRect(0,0,1100,820);c.save();c.translate(-cityCam.x,-cityCam.y);
-let sky=c.createLinearGradient(0,0,0,820);sky.addColorStop(0,"#9bcbd0");sky.addColorStop(.36,"#d8c58f");sky.addColorStop(1,"#b28c55");c.fillStyle=sky;c.fillRect(0,0,1100,820);
-c.fillStyle="#c7ad75";for(let i=0;i<18;i++){c.beginPath();c.ellipse((i*173)%1200,(i*97)%850,90,24,.2,0,7);c.fill();}
+let sky=c.createLinearGradient(0,0,0,820);sky.addColorStop(0,"#172536");sky.addColorStop(.36,"#71583a");sky.addColorStop(1,"#2a1d14");c.fillStyle=sky;c.fillRect(0,0,1100,820);
+c.fillStyle="#5b482f";for(let i=0;i<18;i++){c.beginPath();c.ellipse((i*173)%1200,(i*97)%850,90,24,.2,0,7);c.fill();}
 c.fillStyle="#5b9a71";c.beginPath();c.ellipse(390,175,125,75,0,0,7);c.fill();for(let i=0;i<14;i++){let x=300+(i%5)*38,y=125+Math.floor(i/5)*38;c.fillStyle="#28583a";c.beginPath();c.arc(x,y,18,0,7);c.fill();c.fillStyle="#765332";c.fillRect(x-3,y+12,6,17);}
-c.fillStyle="#dfcf9c";c.beginPath();c.moveTo(0,460);c.quadraticCurveTo(320,390,510,500);c.quadraticCurveTo(820,610,1100,450);c.lineTo(1100,820);c.lineTo(0,820);c.fill();
-c.strokeStyle="#9a7848";c.lineWidth=28;c.beginPath();c.moveTo(0,510);c.quadraticCurveTo(350,440,520,540);c.quadraticCurveTo(820,650,1100,500);c.stroke();c.strokeStyle="#e8d19a";c.lineWidth=16;c.stroke();
+c.fillStyle="#80613e";c.beginPath();c.moveTo(0,460);c.quadraticCurveTo(320,390,510,500);c.quadraticCurveTo(820,610,1100,450);c.lineTo(1100,820);c.lineTo(0,820);c.fill();
+c.strokeStyle="#4b3727";c.lineWidth=28;c.beginPath();c.moveTo(0,510);c.quadraticCurveTo(350,440,520,540);c.quadraticCurveTo(820,650,1100,500);c.stroke();c.strokeStyle="#a17d4b";c.lineWidth=16;c.stroke();
 
 function drawBuildingArt(b){
  const c=cityCtx,cx=b.x+b.w/2,ground=b.y+b.h-38,buildingLevel=b.id==="castle"?Number(s?.castle_level||1):Number(s?.buildings?.[b.id]||1);
@@ -205,7 +205,7 @@ async function openHospitalPanel(){
   box.innerHTML='<div class="hospital-summary"><b>سعة المستشفى: '+fmt(cap)+' جندي</b><strong>'+fmt(n)+' / '+fmt(cap)+' مصاب</strong><div class="hospital-capacity"><span style="width:'+Math.min(100,n/Math.max(1,cap)*100)+'%"></span></div><div class="hospital-units"><span>♟ المشاة <b>'+fmt(w.infantry||0)+'</b></span><span>🏹 الرماة <b>'+fmt(w.archers||0)+'</b></span><span>🐎 الفرسان <b>'+fmt(w.cavalry||0)+'</b></span></div></div>'+tHtml+(!t?startHtml:'')+'<button class="building-tile" data-hospital-upgrade="1" '+(activeJob?'disabled':'')+'><span class="emoji">⬆️</span><b>ترقية المستشفى إلى المستوى '+(Number(hospitalCache.level||1)+1)+'</b><small>90 ذهب · 25 قمح · 35 خشب · السعة +100</small></button><p class="notice">المصاب لا يُحتسب ضمن الجيش المتاح حتى انتهاء العلاج. ما يتجاوز السعة يتحول إلى قتلى.</p>';
  }catch(e){box.innerHTML='<p class="notice">تعذر تحميل المستشفى: '+esc(e.message)+'</p>';}
 }
-function openBuildingModal(id){const b=cityBuildings.find(x=>x.id===id);if(!b)return;selectedCityBuilding=id;$("buildingTitle").textContent=b.emoji+" "+b.name;$("buildingInfo").textContent=b.desc;let actions=[];const castleLevel=Number(s.castle_level||1);
+function openBuildingModal(id){const b=cityBuildings.find(x=>x.id===id);if(!b)return;selectedCityBuilding=id;$("buildingTitle").innerHTML=warIcon(b.icon||"shield")+" "+esc(b.name);$("buildingInfo").textContent=b.desc;let actions=[];const castleLevel=Number(s.castle_level||1);
 if(["farm","mine","sawmill"].includes(id)){let lv=+s.buildings[id]||1,base=builds.find(x=>x[0]===id),g=Math.ceil(base[3]*1.48**(lv-1)),w=Math.ceil(base[4]*1.48**(lv-1)),wood=Math.ceil(base[5]*1.48**(lv-1)),locked=lv+1>castleLevel;actions.push('<button class="building-tile" data-building-action="build:'+id+'" '+(locked||activeJob?'disabled':'')+'><span class="emoji">⬆️</span><b>ترقية المستوى '+(lv+1)+'</b><small>'+(locked?'🔒 يتطلب القصر المستوى '+(lv+1):cost(g,w,wood)+' · 35 ثانية')+'</small></button>');}
 if(["barracks","archery","stable"].includes(id)){const unitType=({barracks:"infantry",archery:"archers",stable:"cavalry"})[id];actions=troops.filter(u=>u[0]===unitType).map(u=>{const locked=u[0]==="cavalry"&&castleLevel<2;return '<button class="building-tile" data-building-action="train:'+u[0]+'" '+(activeJob||locked?'disabled':'')+'><span class="emoji">'+u[2]+'</span><b>تدريب '+u[1]+'</b><small>'+(locked?'🔒 يتطلب القصر المستوى 2':cost(u[3],u[4],u[5]))+'</small><small>العدد الحالي: '+fmt(s.units[u[0]])+' · '+({infantry:12,archers:16,cavalry:24})[u[0]]+' ثانية</small></button>';});}
 if(id==="castle"){let lv=castleLevel,base=builds.find(x=>x[0]==="wall"),g=Math.ceil(base[3]*1.48**(lv-1)),w=Math.ceil(base[4]*1.48**(lv-1)),wood=Math.ceil(base[5]*1.48**(lv-1));actions.push('<button class="building-tile" data-building-action="build:castle" '+(activeJob?'disabled':'')+'><span class="emoji">🏰</span><b>ترقية القصر إلى المستوى '+(lv+1)+'</b><small>'+cost(g,w,wood)+' · '+(60+(lv-1)*25)+' ثانية</small></button>');actions.push('<button class="building-tile" data-open-campaign="1"><span class="emoji">⚔️</span><b>فتح الحملة</b><small>استطلاع ومواجهة</small></button>');}
@@ -408,7 +408,7 @@ function openArmyModal(){openHeroesModal();}
 async function openHeroesModal(){try{await loadHeroRoster();const wc=await db.rpc("get_war_council_state");if(wc.error)throw wc.error;warCouncilCache=wc.data||{};if(s)renderHUD();heroViewMode="list";renderHeroScreen();$("buildingModal").showModal();}catch(e){msg("تعذر تحميل الأبطال",e.message);}}
 function renderHeroScreen(){
  const box=$("buildingActions");if(!box||!heroRosterCache)return;
- $("buildingTitle").textContent=heroViewMode==="formation"?"🛡️ تشكيل الجبهة":heroViewMode==="detail"?"♛ ملف البطل":"♛ الأبطال التاريخيون";
+ $("buildingTitle").textContent=heroViewMode==="formation"?"تشكيل الجبهة":heroViewMode==="detail"?"ملف البطل":"الأبطال التاريخيون";
  $("buildingInfo").textContent="طوّر مستوى الأبطال ونجومهم ومهاراتهم بالميداليات التي تحصل عليها من المعارك والمهمات الشهرية.";
  const heroes=heroRosterCache.heroes||[];
  if(heroViewMode==="list"){
