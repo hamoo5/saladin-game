@@ -1,0 +1,1 @@
+create index if not exists player_beast_progress_beast_idx on private.player_beast_progress(beast_id);
