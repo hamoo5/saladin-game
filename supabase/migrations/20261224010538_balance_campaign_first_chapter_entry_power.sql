@@ -1,0 +1,1 @@
+update private.campaign_stage_definitions set required_power=round(220*power(1.155,stage_no-1))::int;
