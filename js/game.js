@@ -206,7 +206,7 @@ let cart=(cityFrame*1.1)%1250-100;c.fillStyle="#6c4528";c.fillRect(cart,500,42,1
 let armyCount=Math.min(22,(s.units.infantry||0)+(s.units.archers||0)+(s.units.cavalry||0));for(let i=0;i<armyCount;i++){let x=500+(i%8)*22,y=740+Math.floor(i/8)*20;c.fillStyle=i%3?"#315d77":"#963f32";c.beginPath();c.arc(x,y-8,5,0,7);c.fill();c.fillRect(x-3,y-3,6,15);}
 c.restore();}
 let selectedCityBuilding=null,upgradeFx=null,hospitalCache=null,searchPreviewTarget=null;
-function centerCityCamera(){const viewport=cityCanvas.closest(".city-viewport");if(!viewport)return;const r=viewport.getBoundingClientRect();if(!r.width||!r.height)return;const scale=Math.max(r.width/1100,r.height/820),visibleW=r.width/scale,visibleH=r.height/scale,maxX=Math.max(0,(1100-visibleW)/2),maxY=Math.max(0,(820-visibleH)/2);cityCam.x=Math.max(-maxX,Math.min(maxX,660-visibleW/2));cityCam.y=Math.max(-maxY,Math.min(maxY,365-visibleH/2));}
+function centerCityCamera(){const viewport=cityCanvas.closest(".city-viewport");if(!viewport)return;const r=viewport.getBoundingClientRect();if(!r.width||!r.height)return;const scale=Math.max(r.width/1100,r.height/820),visibleW=r.width/scale,visibleH=r.height/scale;cityCam.x=Math.max(0,Math.min(1100-visibleW,660-visibleW/2));cityCam.y=Math.max(0,Math.min(820-visibleH,365-visibleH/2));}
 function cityLoop(){cityFrame++;if(s)drawCity();requestAnimationFrame(cityLoop);}
 async function openHospitalPanel(){
  const box=$("buildingActions");box.innerHTML='<p class="muted">جارٍ تحميل سجل المستشفى...</p>';
