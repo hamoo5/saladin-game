@@ -588,4 +588,26 @@ const oldOpenWorldModal=openWorldModal;
 openWorldModal=async function(){await oldOpenWorldModal();updateWorldCoordinates();loadWorldChat();};
 setInterval(()=>{if($("worldMapModal")?.open)loadWorldChat();},30000);
 
+
+function replaceGameEmojiText(root){
+ const emojiPattern=/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}](?:\uFE0F|\u200D[\u{1F300}-\u{1FAFF}]\uFE0F?)*/gu;
+ const iconMap={"🪙":"coins","💰":"coins","💎":"coins","🎁":"coins","🌾":"wheat","🌽":"wheat","🪵":"wood","🌲":"wood","🌳":"wood","⚔":"swords","🗡":"swords","🛡":"shield","🏰":"crown","👑":"crown","♛":"crown","♕":"crown","📘":"book","📚":"book","📖":"book","📬":"book","🏹":"bow","➶":"bow","🐎":"horse","🐴":"horse","🐘":"shield","🦁":"swords","🦅":"bow","🏥":"hospital","✚":"hospital","⚒":"anvil","🔨":"anvil","⚙":"catapult","🛒":"coins","⛏":"coins","🚪":"shield","🧱":"shield","🗺":"shield","📍":"shield","🏆":"crown","🎖":"crown","🏅":"crown","🏹":"bow","♞":"horse"};
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walker.nextNode()){const n=walker.currentNode;if(n.parentElement&&!n.parentElement.closest("script,style,textarea,option")){emojiPattern.lastIndex=0;if(emojiPattern.test(n.nodeValue))nodes.push(n);}}
+ for(const node of nodes){
+  const value=node.nodeValue,fragment=document.createDocumentFragment();let last=0,match;
+  emojiPattern.lastIndex=0;
+  while((match=emojiPattern.exec(value))){
+   if(match.index>last)fragment.appendChild(document.createTextNode(value.slice(last,match.index)));
+   const chars=Array.from(match[0]),key=iconMap[chars[0]]||"shield";
+   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 48 48");svg.setAttribute("class","war-icon emoji-replaced");svg.setAttribute("aria-hidden","true");
+   const use=document.createElementNS("http://www.w3.org/2000/svg","use");use.setAttribute("href","#war-"+key);svg.appendChild(use);fragment.appendChild(svg);last=match.index+match[0].length;
+  }
+  if(last<value.length)fragment.appendChild(document.createTextNode(value.slice(last)));
+  node.parentNode?.replaceChild(fragment,node);
+ }
+}
+replaceGameEmojiText(document.body);
+const gameEmojiObserver=new MutationObserver(records=>{for(const record of records){for(const node of record.addedNodes){if(node.nodeType===Node.TEXT_NODE){const p=node.parentElement;if(p&&!p.closest("script,style,textarea,option"))replaceGameEmojiText(p);}else if(node.nodeType===Node.ELEMENT_NODE&&!node.matches("svg,script,style"))replaceGameEmojiText(node);}}});
+gameEmojiObserver.observe(document.body,{childList:true,subtree:true});
 boot();})();
