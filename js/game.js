@@ -590,7 +590,7 @@ setInterval(()=>{if($("worldMapModal")?.open)loadWorldChat();},30000);
 
 
 function replaceGameEmojiText(root){
- const emojiPattern=/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}](?:\uFE0F|\u200D[\u{1F300}-\u{1FAFF}]\uFE0F?)*/gu;
+ const emojiPattern=/[\u{1F300}-\u{1FAFF}⚔🛡🏹⚒⚙✚♛♕♞](?:\uFE0F|\u200D[\u{1F300}-\u{1FAFF}]\uFE0F?)*/gu;
  const iconMap={"🪙":"coins","💰":"coins","💎":"coins","🎁":"coins","🌾":"wheat","🌽":"wheat","🪵":"wood","🌲":"wood","🌳":"wood","⚔":"swords","🗡":"swords","🛡":"shield","🏰":"crown","👑":"crown","♛":"crown","♕":"crown","📘":"book","📚":"book","📖":"book","📬":"book","🏹":"bow","➶":"bow","🐎":"horse","🐴":"horse","🐘":"shield","🦁":"swords","🦅":"bow","🏥":"hospital","✚":"hospital","⚒":"anvil","🔨":"anvil","⚙":"catapult","🛒":"coins","⛏":"coins","🚪":"shield","🧱":"shield","🗺":"shield","📍":"shield","🏆":"crown","🎖":"crown","🏅":"crown","🏹":"bow","♞":"horse"};
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  const nodes=[];while(walker.nextNode()){const n=walker.currentNode;if(n.parentElement&&!n.parentElement.closest("script,style,textarea,option")){emojiPattern.lastIndex=0;if(emojiPattern.test(n.nodeValue))nodes.push(n);}}
