@@ -50,9 +50,9 @@ const cityBuildings=[
  {id:"gate",icon:"shield",name:"بوابة المدينة",emoji:"🚪",x:490,y:650,w:220,h:105,desc:"البوابة المحصنة والمدخل الرئيسي للمدينة."},
  {id:"hospital",name:"المستشفى العسكري",emoji:"✚",icon:"hospital",x:65,y:545,w:185,h:130,desc:"يعالج المصابين ويحفظهم من الموت النهائي. السعة 100 جندي لكل مستوى."},
  {id:"academy",name:"الأكاديمية",emoji:"▤",icon:"book",x:315,y:125,w:170,h:120,desc:"شجرة أبحاث الاقتصاد والعسكرية وفتح مستويات القوات."},
- {id:"forge",name:"ورشة الحدادة",emoji:"⚒",icon:"anvil",x:315,y:535,w:165,h:115,desc:"تصنيع وصقل عتاد الأبطال من الحديد والخشب والجلد."},
- {id:"market",name:"السوق",emoji:"◈",icon:"coins",x:865,y:535,w:165,h:115,desc:"مركز تبادل الموارد والإمداد بين الحلفاء."},
- {id:"beast_palace",name:"قصر الحيوان الخارق",emoji:"♞",icon:"paw",x:440,y:125,w:165,h:120,desc:"تربية الفيل والأسد والحصان والصقر وربطها بالأبطال."},
+ {id:"forge",name:"ورشة الحدادة",emoji:"⚒",icon:"anvil",x:280,y:700,w:165,h:100,desc:"تصنيع وصقل عتاد الأبطال من الحديد والخشب والجلد."},
+ {id:"market",name:"السوق",emoji:"◈",icon:"coins",x:865,y:650,w:165,h:115,desc:"مركز تبادل الموارد والإمداد بين الحلفاء."},
+ {id:"beast_palace",name:"قصر الحيوان الخارق",emoji:"♞",icon:"paw",x:500,y:115,w:165,h:120,desc:"تربية الفيل والأسد والحصان والصقر وربطها بالأبطال."},
  {id:"siege_workshop",name:"مصنع آلات الحصار",emoji:"⚙",icon:"catapult",x:490,y:510,w:170,h:120,desc:"إعداد وحدات الحصار المتخصصة في جمع الموارد وكسر التحصينات."}
 ];
 function renderHUD(){if(!$("hudGold"))return;$("hudGold").textContent=fmt(s.gold);if($("hudIron"))$("hudIron").textContent=fmt(s.iron||0);$("hudWheat").textContent=fmt(s.wheat);$("hudWood").textContent=fmt(s.wood);if($("hudIron"))$("hudIron").textContent=fmt(s.iron||0);if($("hudGems"))$("hudGems").textContent=fmt(s.gems||0);$("hudPower").textContent=fmt(power());$("hudCommander").textContent="⚔ "+s.commander_name;$("hudLevel").textContent="المستوى "+s.level+" · VIP "+Number(s.vip_level||0)+" · "+s.kingdom_name;}
