@@ -440,7 +440,7 @@ async function openCampaignScreen(){
 }
 function campaignSelectedData(){return (campaignStateCache?.stages||[]).find(x=>Number(x.stage_no)===Number(campaignSelectedStage));}
 function campaignArmyPreview(){
- const val=k=>Math.max(0,Number(document.querySelector('[data-camp-unit="'+k+'"]')?.value||0));
+ const val=k=>Math.floor(Math.max(0,Number(document.querySelector('[data-camp-unit="'+k+'"]')?.value||0)));
  const units={infantry:val("infantry"),archers:val("archers"),cavalry:val("cavalry")};
  const fronts=[...document.querySelectorAll("[data-camp-front]")].map(x=>x.value).filter(Boolean);
  const backs=[...document.querySelectorAll("[data-camp-back]")].map(x=>x.value).filter(Boolean);
