@@ -1,3 +1,6 @@
+alter table public.battle_reports drop constraint if exists battle_reports_battle_type_check;
+alter table public.battle_reports add constraint battle_reports_battle_type_check check (battle_type = any (array['campaign'::text,'pvp'::text,'scout'::text,'gather'::text,'bandit'::text,'crusader_patrol'::text]));
+
 -- Academy research, companion-beast battle modifiers, and quick Crusader patrol battles.
 -- All authoritative modifiers and patrol outcomes are computed inside PostgreSQL.
 
