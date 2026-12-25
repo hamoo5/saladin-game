@@ -470,7 +470,7 @@ function playLiveBattle(info={}){
    renderArmies(){
     const g=this.world;g.clear();
     Object.values(state.units).forEach((u,i)=>this.drawBattalion(g,u,0x176fc2,0x8ed4ff,u.id===state.selected));
-    Object.values(state.enemies).forEach(e=>{if(e.alive)this.drawBattalion(g,e,0xb72f38,0xffaaa1,false);});
+    Object.values(state.enemies).forEach(e=>{if(e.alive)this.drawBattalion(g,e,0xb72f38,0xffaaa1,false);else if(this.battalionLabels[e.id])this.battalionLabels[e.id].setVisible(false);});
     const fx=this.fx;fx.clear();state.shots.forEach(s=>{const x=Phaser.Math.Linear(s.x,s.tx,s.t),y=Phaser.Math.Linear(s.y,s.ty,s.t)-Math.sin(s.t*Math.PI)*36;fx.lineStyle(3,s.color,1-s.t*.3);fx.lineBetween(x-15,y+5,x,y);fx.fillStyle(0xfff0b5,1);fx.fillCircle(x,y,3);});
     state.effects.forEach(e=>{fx.fillStyle(0xffd66e,1-e.t);fx.fillCircle(e.x,e.y-30-e.t*38,5);});
    }
