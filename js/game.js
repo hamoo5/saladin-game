@@ -486,12 +486,13 @@ function playLiveBattle(info={}){
  return new Promise((resolve,reject)=>{
   const modal=$("liveBattleModal"),host=$("battleGame"),skillBox=$("liveBattleSkills"),heroes=(info.heroes||[]).filter(h=>h&&h.hero_id);
   const skillKinds=heroes.map(h=>{if(["asad_al_din","turanshah","farrokh_shah","shah_shahin","saif_al_din","taqi","saladin"].includes(h.hero_id))return {type:"strike",icon:"🏹",label:"وابل سهام ناري"};if(["muzaffar_al_din","imad_al_din","isma_din"].includes(h.hero_id))return {type:"shield",icon:"🛡",label:"درع حماية"};return {type:"support",icon:"🐎",label:"هجمة فرسان كاسحة"};});
-  const defs=[{id:"infantry",name:"المشاة",icon:"🛡",x:170,y:315},{id:"cavalry",name:"الفرسان",icon:"🐎",x:115,y:390},{id:"archers",name:"الرماة",icon:"🏹",x:125,y:245}];
-  const enemyDefs=[{id:"enemy_infantry",name:"مشاة العدو",x:730,y:315},{id:"enemy_cavalry",name:"فرسان العدو",x:790,y:390},{id:"enemy_archers",name:"رماة العدو",x:770,y:245}];
+  const defs=[{id:"infantry",name:"المشاة",icon:"🛡",x:170,y:315},{id:"cavalry",name:"الفرسان",icon:"🐎",x:115,y:390},{id:"archers",name:"الرماة",icon:"🏹",x:125,y:245},{id:"siege",name:"المنجنيق",icon:"⚙️",x:175,y:165}];
+  const enemyDefs=[{id:"enemy_infantry",name:"مشاة الصليبيين",x:730,y:315},{id:"enemy_cavalry",name:"فرسان الصليبيين",x:790,y:390},{id:"enemy_archers",name:"رماة الصليبيين",x:770,y:245},{id:"enemy_siege",name:"منجنيق الصليبيين",x:725,y:165}];
   const maxBlue=Math.max(1,Number(info.army_power||1000)),maxRed=Math.max(1,Number(info.required_power||maxBlue));
   const state={energy:heroes.map(()=>0),used:heroes.map(()=>false),selected:"infantry",selectedSkill:-1,blueBonus:0,redDamage:0,blueHp:1,redHp:1,done:false,orders:0,units:{},enemies:{},shots:[],effects:[],started:0,elapsed:0,scene:null};
-  defs.forEach((d,i)=>state.units[d.id]={...d,hp:1,maxHp:1,x:d.x,y:d.y,tx:d.x,ty:d.y,target:null,lastAttack:0,count:Math.max(4,Math.min(12,Math.round(Number(info.units?.[d.id]||12)/8)))});
-  enemyDefs.forEach((d,i)=>state.enemies[d.id]={...d,hp:1,maxHp:1,x:d.x,y:d.y,alive:true,lastAttack:0,count:8});
+  defs.forEach((d,i)=>{const actual=Math.max(0,Number(info.units?.[d.id]||0));state.units[d.id]={...d,hp:1,maxHp:1,x:d.x,y:d.y,tx:d.x,ty:d.y,target:null,lastAttack:0,actual,count:Math.max(3,Math.min(22,Math.round(Math.sqrt(Math.max(1,actual))*1.65)))};});
+  enemyDefs.forEach((d,i)=>state.enemies[d.id]={...d,hp:1,maxHp:1,x:d.x,y:d.y,alive:true,lastAttack:0,count:Math.max(5,Math.min(20,Math.round(Math.sqrt(Math.max(1,Number(info.required_power||1000)/90))*2)))});
+  defs.forEach((d,i)=>{const target=enemyDefs[i];state.units[d.id].target=target.id;state.units[d.id].tx=target.x-62;state.units[d.id].ty=target.y;});
   const buttons=heroes.map((h,i)=>{const kind=skillKinds[i];return '<button type="button" class="live-skill phaser-hero-skill" data-live-skill="'+i+'" disabled><span class="skill-icon">'+(heroIcons[h.hero_id]||kind.icon)+'</span><span class="skill-copy"><b>'+esc(h.name)+'</b><small>'+esc((heroSkillNames[h.hero_id]||[])[0]||kind.label)+'</small><i class="phaser-rage"><em data-rage="'+i+'"></em></i></span><span class="skill-energy" data-energy="'+i+'">0%</span></button>';}).join("");
   skillBox.innerHTML='<div class="battle-command-hint">المس كتيبة زرقاء لتحديدها، ثم كتيبة حمراء لتوجيه الهجوم إليها. اشحن الغضب واضغط مهارة البطل عند جاهزيتها.</div><div class="battle-unit-controls">'+defs.map(d=>'<button type="button" class="battle-unit '+(d.id===state.selected?"active":"")+'" data-battle-unit="'+d.id+'">'+d.icon+' '+d.name+'</button>').join("")+'</div><div class="phaser-hero-row">'+(buttons||'<small>لا يوجد أبطال مشاركون في هذه المعركة.</small>')+'</div>';
   if(!modal||!host||!skillBox){reject(new Error("عناصر ساحة المعركة غير موجودة في الصفحة"));return;}showAnimatedModal(modal);playGameSound("sword");host.innerHTML="";host.classList.add("phaser-active");
@@ -526,7 +527,7 @@ function playLiveBattle(info={}){
    update(time,delta){
     if(state.done)return;const dt=Math.min(180,delta*4),now=time;state.elapsed=now-state.started;
     Object.values(state.units).forEach(u=>{const target=u.target&&state.enemies[u.target];if(target?.alive){u.tx=target.x-58;u.ty=target.y;}const dx=u.tx-u.x,dy=u.ty-u.y,dist=Math.hypot(dx,dy);if(dist>4){u.x+=dx*.0017*dt;u.y+=dy*.0017*dt;}
-     if(target?.alive&&dist<78&&now-u.lastAttack>850){u.lastAttack=now;target.hp=Math.max(0,target.hp-.055);state.shots.push({x:u.x+18,y:u.y-12,tx:target.x-18,ty:target.y-8,t:0,color:u.id==="archers"?0xffd978:0x9bd8ff});if(target.hp<=0){target.alive=false;state.effects.push({x:target.x,y:target.y,t:0,label:"كتيبة مهزومة"});}}
+     if(target?.alive&&dist<(u.id==="archers"||u.id==="siege"?255:78)&&now-u.lastAttack>(u.id==="siege"?1550:850)){u.lastAttack=now;const damage=u.id==="siege"?.095:u.id==="archers"?.075:.055;target.hp=Math.max(0,target.hp-damage);state.shots.push({x:u.x+18,y:u.y-12,tx:target.x-18,ty:target.y-8,t:0,color:u.id==="archers"||u.id==="siege"?0xffd978:0x9bd8ff});if(target.hp<=0){target.alive=false;state.effects.push({x:target.x,y:target.y,t:0,label:"كتيبة مهزومة"});}}
     });
     Object.values(state.enemies).forEach(e=>{if(e.alive&&now-e.lastAttack>1200){e.lastAttack=now;const u=Object.values(state.units).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];if(u){u.hp=Math.max(.15,u.hp-.018);state.effects.push({x:u.x,y:u.y-35,t:0,label:"-"+Math.round(maxBlue*.012)});}}});
     state.shots=state.shots.filter(s=>{s.t+=dt/330;return s.t<1;});state.effects=state.effects.filter(e=>{e.t+=dt/850;return e.t<1;});
@@ -543,12 +544,13 @@ function playLiveBattle(info={}){
     state.effects.forEach(e=>{fx.fillStyle(0xffd66e,1-e.t);fx.fillCircle(e.x,e.y-30-e.t*38,5);});
    }
    drawBattalion(g,u,color,light,selected){
-    const cavalry=u.id==="cavalry"||u.id==="enemy_cavalry",archers=u.id==="archers"||u.id==="enemy_archers",count=u.count||8;
-    for(let i=0;i<count;i++){const col=i%4,row=Math.floor(i/4),x=u.x+(col-1.5)*17,y=u.y+(row-1)*17;g.fillStyle(0x171717,.35);g.fillEllipse(x,y+10,16,7);g.fillStyle(color,1);if(cavalry){g.fillRoundedRect(x-9,y-8,18,15,4);g.fillCircle(x,y-12,5);}else{g.fillRoundedRect(x-6,y-12,12,24,3);g.fillCircle(x,y-17,5);}g.fillStyle(light,1);g.fillRect(x-5,y-9,10,4);g.lineStyle(2,0xe6d4ad,1);g.lineBetween(x+(archers?-6:5),y-5,x+(archers?-13:13),y-22);}
+    const cavalry=u.id==="cavalry"||u.id==="enemy_cavalry",archers=u.id==="archers"||u.id==="enemy_archers",siege=u.id==="siege"||u.id==="enemy_siege",count=u.count||8;
+    if(siege){g.fillStyle(0x493322,1);g.fillRoundedRect(u.x-25,u.y-9,50,22,5);g.lineStyle(5,0x9a7444,1);g.lineBetween(u.x-17,u.y-8,u.x+17,u.y-35);g.lineStyle(3,light,1);g.lineBetween(u.x-19,u.y-7,u.x+22,u.y-7);g.fillCircle(u.x,u.y-35,6);}
+    for(let i=0;i<count;i++){const col=i%5,row=Math.floor(i/5),x=u.x+(col-2)*14,y=u.y+(row-1)*15;g.fillStyle(0x171717,.35);g.fillEllipse(x,y+10,14,6);g.fillStyle(color,1);if(cavalry){g.fillRoundedRect(x-8,y-8,16,14,4);g.fillCircle(x,y-12,5);}else{g.fillRoundedRect(x-5,y-11,10,22,3);g.fillCircle(x,y-16,5);}g.fillStyle(light,1);g.fillRect(x-4,y-8,8,4);g.lineStyle(2,0xe6d4ad,1);g.lineBetween(x+(archers?-6:5),y-5,x+(archers?-13:13),y-22);}
     g.lineStyle(selected?4:2,selected?0xffdf76:light,selected?1:.8);g.strokeRoundedRect(u.x-42,u.y-36,84,62,10);
     g.fillStyle(0x111820,.85);g.fillRoundedRect(u.x-36,u.y-51,72,7,4);g.fillStyle(color,1);g.fillRoundedRect(u.x-35,u.y-50,70*Math.max(0,u.hp),5,3);
     g.fillStyle(0xfff1d1,1);g.fillRoundedRect(u.x-28,u.y-69,56,17,5);
-    const name=u.name||({infantry:"المشاة",cavalry:"الفرسان",archers:"الرماة"}[u.id]||"العدو");const label=this.battalionLabels[u.id];if(label){label.setPosition(u.x,u.y-67).setText(name).setVisible(true);}
+    const name=u.name||({infantry:"المشاة",cavalry:"الفرسان",archers:"الرماة",siege:"المنجنيق"}[u.id]||"العدو");const label=this.battalionLabels[u.id];if(label){label.setPosition(u.x,u.y-67).setText(name+(u.actual!==undefined?" ×"+fmt(u.actual):"")).setVisible(true);}
    }
   }
   const onSkill=async e=>{
@@ -560,7 +562,7 @@ function playLiveBattle(info={}){
     if(type==="strike"){state.redDamage=Math.min(.8,state.redDamage+Number(effect.attack_bonus||.1)*1.8);Object.values(state.enemies).forEach(en=>{if(en.alive)en.hp=Math.max(.08,en.hp-.24);});}
     else if(type==="shield"){state.blueBonus+=Number(effect.defense_bonus||.1);Object.values(state.units).forEach(u=>u.hp=Math.min(1,u.hp+.3));}
     else{state.blueBonus+=Number(effect.support_bonus||.08);Object.values(state.units).forEach(u=>u.hp=Math.min(1,u.hp+.2));Object.values(state.enemies).forEach(en=>{if(en.alive)en.hp=Math.max(.08,en.hp-.12);});}
-    state.effects.push({x:650,y:240,t:0,label:kind.label});updateStatus("✨ "+hero.name+" أطلق "+kind.label+"!");btn.querySelector(".skill-energy").textContent="تم";btn.classList.add("used");
+    state.effects.push({x:650,y:240,t:0,label:kind.label});animateBattleImpact();playGameSound("sword");updateStatus("✨ "+hero.name+" أطلق "+kind.label+"!");btn.querySelector(".skill-energy").textContent="تم";btn.classList.add("used");
    }catch(err){btn.dataset.pending="";btn.disabled=false;btn.querySelector(".skill-energy").textContent="إعادة";updateStatus("تعذر اعتماد المهارة: "+err.message);}
   };
   skillBox.addEventListener("click",onSkill);
@@ -571,7 +573,7 @@ function playLiveBattle(info={}){
     if(!window.Phaser)throw new Error("تعذر تحميل Phaser.js من CDN");
     if(!host.isConnected||!host.getBoundingClientRect().width||!host.getBoundingClientRect().height)throw new Error("مساحة ساحة المعركة غير جاهزة للعرض");
     game=new Phaser.Game({type:Phaser.AUTO,parent:host,width:900,height:460,backgroundColor:"#6b5036",transparent:false,resolution:1,render:{antialias:false,pixelArt:false,roundPixels:true,powerPreference:"low-power"},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},fps:{target:30,forceSetTimeOut:false,smoothStep:false},scene:[CampaignScene]});
-    finishTimer=setTimeout(()=>{if(state.done)return;state.done=true;skillBox.removeEventListener("click",onSkill);if(game){game.destroy(true);game=null;}host.classList.remove("phaser-active");modal.close();resolve({orders:state.orders,blueBonus:state.blueBonus,redDamage:state.redDamage});},4800);
+    finishTimer=setTimeout(()=>{if(state.done)return;state.done=true;skillBox.removeEventListener("click",onSkill);if(game){game.destroy(true);game=null;}host.classList.remove("phaser-active");modal.close();resolve({orders:state.orders,blueBonus:state.blueBonus,redDamage:state.redDamage});},22000);
    }catch(err){state.done=true;skillBox.removeEventListener("click",onSkill);if(game){game.destroy(true);game=null;}host.classList.remove("phaser-active");if(modal.open)modal.close();reject(err);}
   },50);
   modal.addEventListener("close",()=>{if(state.done)return;state.done=true;clearTimeout(finishTimer);skillBox.removeEventListener("click",onSkill);if(game){game.destroy(true);game=null;}host.classList.remove("phaser-active");resolve({orders:state.orders,blueBonus:state.blueBonus,redDamage:state.redDamage});},{once:true});
