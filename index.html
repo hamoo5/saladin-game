@@ -327,7 +327,22 @@ dialog.city-modal input::placeholder,dialog.city-modal textarea::placeholder{col
 .academy-level-track{height:7px;margin:10px 0;border-radius:99px;background:#090f13;overflow:hidden}.academy-level-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#53bd79,#e8cf65)}
 .academy-research-card .btn{width:100%;margin-top:10px}
 @media(max-width:480px){.castle-world-toggle{top:8px;left:8px;padding:8px 12px;font-size:12px}.world-view-switch{align-items:flex-start;flex-direction:column}}
-</style></head><body><svg xmlns="http://www.w3.org/2000/svg" class="war-svg-library" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+</style><style id="castle-mobile-render-fix">
+.city-screen{z-index:1;background:radial-gradient(ellipse at 50% 46%,#3c6045 0%,#172b23 72%,#101b19 100%)}
+.city-viewport{background:radial-gradient(ellipse at 50% 50%,#567d57 0%,#263e31 68%,#14251e 100%)}
+#cityCanvas{background:transparent;filter:contrast(1.08) saturate(1.02)}
+#monthlyMissionsModal .monthly-mission{background:linear-gradient(145deg,#142e25,#1d4435)!important;border:1px solid #b89545!important;box-shadow:inset 0 1px 0 #ffffff12,0 5px 14px #0005;color:#fff0c8}
+#monthlyMissionsModal .monthly-mission b{color:#f5d575!important}
+#monthlyMissionsModal .monthly-mission small{color:#e1d4b5!important}
+#monthlyMissionsModal .monthly-mission .mission-state{color:#fff0c8}
+#monthlyMissionsModal .monthly-mission button{background:linear-gradient(145deg,#e8c65f,#b9892e)!important;color:#1b2d21!important;border:1px solid #f6df91;font-weight:900}
+#monthlyMissionsModal .monthly-mission button:disabled{background:#35483d!important;color:#c8c0a8!important;border-color:#647367}
+#monthlyMissionsModal .mission-progress{height:8px;background:#091c15;border-radius:99px;overflow:hidden;margin-top:8px}
+#monthlyMissionsModal .mission-progress span{display:block;height:100%;background:linear-gradient(90deg,#55b86a,#e6c653);border-radius:99px}
+#monthlyMissionsModal #gameMissionSummary{padding:12px;border-radius:12px;background:linear-gradient(120deg,#173b2b,#2d6042);color:#fff0c8;border:1px solid #b89545}
+#monthlyMissionsModal #gameMissionSummary small{display:block;color:#e0d2ad;margin-top:5px}
+</style>
+</head><body><svg xmlns="http://www.w3.org/2000/svg" class="war-svg-library" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
 <symbol id="war-crown" viewBox="0 0 48 48"><path d="M5 15l10 8 9-14 9 14 10-8-5 22H10z" fill="#d6b15c" stroke="#fff0bd" stroke-width="2"/><path d="M10 41h28" stroke="#8b6428" stroke-width="3"/><circle cx="24" cy="9" r="3" fill="#fff2c1"/></symbol>
 <symbol id="war-swords" viewBox="0 0 48 48"><path d="M8 5l23 23-5 5L3 10zM40 5L17 28l5 5L45 10z" fill="#d8d4c9" stroke="#9b773c" stroke-width="2"/><path d="M4 35l9 9m31-9l-9 9" stroke="#d7ae58" stroke-width="5" stroke-linecap="round"/></symbol>
 <symbol id="war-shield" viewBox="0 0 48 48"><path d="M24 4l17 6v12c0 11-7 18-17 23C14 40 7 33 7 22V10z" fill="#8c6334" stroke="#f0d27a" stroke-width="3"/><path d="M24 9v30M11 17h26" stroke="#e9cf8a" stroke-width="2"/></symbol>
