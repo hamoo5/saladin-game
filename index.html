@@ -403,7 +403,25 @@ html,body{overscroll-behavior:none}
 #buildingActions .notice,#buildingActions>p.muted{display:none!important}
 @media(max-width:380px){.hud-pill{font-size:9px!important;padding:5px 1px!important}.hud-pill b{font-size:9px!important}#buildingModal{max-height:34dvh!important}#buildingModal .modal-body{max-height:calc(34dvh - 38px)!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-</style></head><body><svg xmlns="http://www.w3.org/2000/svg" class="war-svg-library" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+</style>
+<style id="mobile-combat-performance-v20">
+/* Lightweight mobile HUD and battle stage */
+.top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border-radius:10px!important;padding:5px 8px!important;min-height:38px!important}
+.top .brand small,.top .online{display:none!important}
+.top-actions button{box-shadow:none!important;padding:5px 7px!important}
+.city-modal::backdrop,.modal::backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.city-hint,.hud-pill,.commander-hud,.world-canvas-wrap,.boss-raid,.building-tile{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.live-battle-modal{overscroll-behavior:contain!important}
+.phaser-battle-host{height:54dvh!important;min-height:250px!important;max-height:560px!important}
+.live-battle-skills{max-height:31dvh!important;padding:5px!important}
+.phaser-hero-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}
+.phaser-hero-skill{min-height:54px!important;padding:5px!important}
+.phaser-rage{box-shadow:none!important}
+.battle-unit-controls{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.battle-unit{font-size:10px!important;padding:5px 2px!important;min-height:36px!important}
+@media(max-height:650px){.phaser-battle-host{height:47dvh!important;min-height:210px!important}.live-battle-skills{max-height:27dvh!important}}
+</style>
+</head><body><svg xmlns="http://www.w3.org/2000/svg" class="war-svg-library" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
 <symbol id="war-crown" viewBox="0 0 48 48"><path d="M5 15l10 8 9-14 9 14 10-8-5 22H10z" fill="#d6b15c" stroke="#fff0bd" stroke-width="2"/><path d="M10 41h28" stroke="#8b6428" stroke-width="3"/><circle cx="24" cy="9" r="3" fill="#fff2c1"/></symbol>
 <symbol id="war-swords" viewBox="0 0 48 48"><path d="M8 5l23 23-5 5L3 10zM40 5L17 28l5 5L45 10z" fill="#d8d4c9" stroke="#9b773c" stroke-width="2"/><path d="M4 35l9 9m31-9l-9 9" stroke="#d7ae58" stroke-width="5" stroke-linecap="round"/></symbol>
 <symbol id="war-shield" viewBox="0 0 48 48"><path d="M24 4l17 6v12c0 11-7 18-17 23C14 40 7 33 7 22V10z" fill="#8c6334" stroke="#f0d27a" stroke-width="3"/><path d="M24 9v30M11 17h26" stroke="#e9cf8a" stroke-width="2"/></symbol>
