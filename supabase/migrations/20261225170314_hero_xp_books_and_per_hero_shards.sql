@@ -87,7 +87,7 @@ begin
   forge:=jsonb_build_object('iron',1+(b.stage_no%3),'leather',1+(b.stage_no%2),'wood',1+(b.stage_no%4));
   shard_gain:=2+case when stars=3 then 1 else 0 end;
   v_capacity:=2;v_scrolls:=1;expansion:=jsonb_build_object('empire_level_gain',1,'resource_capacity_bonus_gain',v_capacity,'scroll_chests_gain',v_scrolls,'stage_no',b.stage_no);
-  update public.commanders c set hero_xp_books=coalesce(c.hero_xp_books,0)+books,hero_medals=c.hero_medals+v_medals,gems=c.gems+v_gems,gold=c.gold+v_gold,wheat=c.wheat+v_wheat,wood=c.wood+v_wood,
+  update public.commanders c set hero_xp_books=c.hero_xp_books+books,hero_medals=c.hero_medals+v_medals,gems=c.gems+v_gems,gold=c.gold+v_gold,wheat=c.wheat+v_wheat,wood=c.wood+v_wood,
    forge_materials=jsonb_build_object('iron',coalesce((c.forge_materials->>'iron')::int,0)+(forge->>'iron')::int,'leather',coalesce((c.forge_materials->>'leather')::int,0)+(forge->>'leather')::int,'wood',coalesce((c.forge_materials->>'wood')::int,0)+(forge->>'wood')::int),
    campaign_capacity_bonus=c.campaign_capacity_bonus+v_capacity,campaign_scroll_chests=c.campaign_scroll_chests+v_scrolls,updated_at=now() where c.user_id=u;
   for v_hero_id in select value from jsonb_array_elements_text(coalesce(b.frontline_heroes,'[]'::jsonb)||coalesce(b.backline_heroes,'[]'::jsonb)) loop
