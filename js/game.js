@@ -247,6 +247,7 @@ function renderWorldPlayerList(){
  const rows=worldMapPlayers.filter(p=>p.user_id!==s?.user_id);
  $("worldPlayerList").innerHTML=rows.length?rows.map(p=>'<div class="world-player"><span><b>🏰 '+esc(p.kingdom_name)+'</b><br><small>'+(p.tribe_name?'<b class="tribe-tag">['+esc(p.tribe_name)+']</b> ':'')+esc(p.commander_name)+' · القلعة '+fmt(p.castle_level||1)+' · القوة '+fmt(p.army_power)+(p.shield_until&&new Date(p.shield_until)>new Date()?" · 🛡️ محمية":"")+'</small></span><button data-select-world="'+esc(p.user_id)+'">عرض</button></div>').join(""):'<p class="empty-state">أنت أول قائد في هذا العالم. المواقع والموارد ومعسكرات الأعداء جاهزة للاستكشاف.</p>';
 }
+async function refreshFortState(){if(!$("worldMapModal")?.open)return;const r=await db.rpc("get_strategic_forts");if(r.error)throw r.error;strategicForts=r.data?.forts||[];myFortTribeId=r.data?.my_tribe_id||null;fortServerOffset=Date.parse(r.data?.server_now||new Date().toISOString())-Date.now();renderFortPanel();drawWorldMap();if(selectedWorldTarget?.kind==="fort"){const fresh=strategicForts.find(x=>x.id===selectedWorldTarget.data.id);if(fresh){selectedWorldTarget.data=fresh;renderSelectedWorldTarget();}}}
 function worldNow(){return Date.now()+worldServerOffset;}
 function drawWorldMap(){
  const c=$("worldMapCanvas");if(!c)return;const x=c.getContext("2d"),w=c.width,h=c.height,now=worldNow(),mapScale=1.25;
@@ -665,7 +666,7 @@ document.addEventListener("click",async e=>{
 $("worldMapModal").addEventListener("close",()=>{});
 const oldOpenWorldModal=openWorldModal;
 openWorldModal=async function(){await oldOpenWorldModal();updateWorldCoordinates();loadWorldChat();};
-setInterval(()=>{if($("worldMapModal")?.open)loadWorldChat();},30000);
+setInterval(()=>{if($("worldMapModal")?.open)loadWorldChat();},30000);setInterval(()=>{refreshFortState().catch(e=>console.error("fort live refresh",e));},5000);
 
 
 function replaceGameEmojiText(root){
