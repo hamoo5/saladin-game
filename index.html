@@ -274,6 +274,26 @@ dialog.city-modal input::placeholder,dialog.city-modal textarea::placeholder{col
 #liveBattleCanvas{touch-action:none;cursor:crosshair}#liveBattleCanvas.targeting-skill{cursor:crosshair;touch-action:none}
 .campaign-expansion-reward{padding:9px;border-radius:10px;background:linear-gradient(120deg,#183d2b,#315c3c);color:#ffe6a6;font-weight:900}
 @media(max-width:480px){.battle-unit{font-size:10px;min-height:44px}.battle-command-hint{font-size:10px}}
+</style><style id="campaign-hero-cards-and-contrast">
+.campaign-safe-note,.campaign-power{background:#1E293B!important;color:#fff!important;border:1px solid #D6B15C!important;box-shadow:0 4px 12px #0003}
+.campaign-safe-note{font-weight:800;padding:11px 12px!important}
+.campaign-power{padding:12px!important}.campaign-power b{color:#fff!important}.campaign-power strong{color:#f5d779!important}
+.campaign-power .campaign-progress-track{background:#0b1421;border:1px solid #64748b}
+.campaign-hero-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}
+.campaign-hero-slot{display:flex;align-items:center;gap:9px;min-height:78px;padding:9px;border:1px solid #9b8046;border-radius:13px;background:linear-gradient(145deg,#26364a,#172437);color:#fff0c8;text-align:right;font:inherit;box-shadow:0 4px 0 #0d1724;position:relative}
+.campaign-hero-slot.active{outline:3px solid #e6c15d;border-color:#ffe18a}
+.campaign-slot-portrait,.campaign-roster-portrait{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:11px;background:linear-gradient(145deg,#f5d987,#a77a2e);color:#1d2b3a;font-size:23px}
+.campaign-slot-copy{display:grid;gap:3px;min-width:0}.campaign-slot-copy b{font-size:10px;color:#e9c86e}.campaign-slot-copy strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.campaign-slot-copy small{font-size:10px;color:#cbd5e1}
+.campaign-roster-hint{font-size:11px;color:#cbd5e1!important}
+.campaign-roster-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0 14px}
+.campaign-roster-card{display:flex;align-items:center;gap:7px;padding:8px;border:1px solid #6d8195;border-radius:11px;background:#26384d;color:#fff0c8;text-align:right;font:inherit;min-width:0}
+.campaign-roster-card>span:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}.campaign-roster-card b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.campaign-roster-card small{font-size:9px;color:#cbd5e1}.campaign-roster-card em{font-style:normal;font-size:9px;color:#f4d477;white-space:nowrap}
+.campaign-roster-card:disabled{opacity:.45;filter:grayscale(.7)}
+@media(max-width:390px){.campaign-hero-slots,.campaign-roster-grid{grid-template-columns:1fr}.campaign-hero-slot{min-height:68px}}
+.live-battle-skills{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;max-height:32dvh;overflow:auto;overscroll-behavior:contain}
+.live-skill{max-width:none!important;min-height:62px;touch-action:manipulation}
+.live-skill .skill-energy{font-weight:900;color:#ffe17a;white-space:nowrap}
+.battle-unit-controls{position:sticky;bottom:0;background:#10263a;padding:5px 0;z-index:2}
 </style></head><body><svg xmlns="http://www.w3.org/2000/svg" class="war-svg-library" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
 <symbol id="war-crown" viewBox="0 0 48 48"><path d="M5 15l10 8 9-14 9 14 10-8-5 22H10z" fill="#d6b15c" stroke="#fff0bd" stroke-width="2"/><path d="M10 41h28" stroke="#8b6428" stroke-width="3"/><circle cx="24" cy="9" r="3" fill="#fff2c1"/></symbol>
 <symbol id="war-swords" viewBox="0 0 48 48"><path d="M8 5l23 23-5 5L3 10zM40 5L17 28l5 5L45 10z" fill="#d8d4c9" stroke="#9b773c" stroke-width="2"/><path d="M4 35l9 9m31-9l-9 9" stroke="#d7ae58" stroke-width="5" stroke-linecap="round"/></symbol>
