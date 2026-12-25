@@ -371,8 +371,8 @@ function renderSelectedWorldTarget(){
  if(!selectedWorldTarget){box.innerHTML='<p class="empty-state">اضغط على منجم أو حقل أو معسكر أو قلعة لاعب لفتح أوامرها.</p>';return;}
  const d=selectedWorldTarget.data,owned=chiefs.filter(c=>!!+s.leaders[c[0]]);
  const leaderOptions=owned.map(c=>'<option value="'+c[0]+'" '+((s.active_leaders||[]).includes(c[0])?"selected":"")+'>'+esc(c[1])+' · خبرة '+fmt(s.leader_xp?.[c[0]]||0)+'</option>').join("");
- const inf=Number(s.units.infantry||0),arc=Number(s.units.archers||0),cav=Number(s.units.cavalry||0);
- const controls='<div class="march-formation"><label>القائد<select id="worldLeader">'+leaderOptions+'</select></label><label>المشاة<input id="marchInfantry" type="number" min="0" max="'+inf+'" value="'+Math.min(5,inf)+'"></label><label>الرماة<input id="marchArchers" type="number" min="0" max="'+arc+'" value="'+Math.min(3,arc)+'"></label><label>الفرسان<input id="marchCavalry" type="number" min="0" max="'+cav+'" value="'+Math.min(1,cav)+'"></label></div><small class="muted">المتاح في القلعة: '+fmt(inf)+' مشاة · '+fmt(arc)+' رماة · '+fmt(cav)+' فرسان. الجنود المرسلون لا يظهرون ضمن المتاح حتى عودة الفيلق.</small>';
+ const inf=Number(s.units.infantry||0),arc=Number(s.units.archers||0),cav=Number(s.units.cavalry||0),siege=Number(s.units.siege||0);
+ const siegeControl=selectedWorldTarget.kind==="fort"||(selectedWorldTarget.kind==="location"&&selectedWorldTarget.data.type==="bandit")?"":'<label>آلات الحصار<input id="marchSiege" type="number" min="0" max="'+siege+'" value="0"></label>';const controls='<div class="march-formation"><label>القائد<select id="worldLeader">'+leaderOptions+'</select></label><label>المشاة<input id="marchInfantry" type="number" min="0" max="'+inf+'" value="'+Math.min(5,inf)+'"></label><label>الرماة<input id="marchArchers" type="number" min="0" max="'+arc+'" value="'+Math.min(3,arc)+'"></label><label>الفرسان<input id="marchCavalry" type="number" min="0" max="'+cav+'" value="'+Math.min(1,cav)+'"></label>'+siegeControl+'</div><small class="muted">المتاح في القلعة: '+fmt(inf)+' مشاة · '+fmt(arc)+' رماة · '+fmt(cav)+' فرسان · '+fmt(siege)+' آلات حصار. الجنود المرسلون لا يظهرون ضمن المتاح حتى عودة الفيلق.</small>';
  let title="",info="",actions="";
  if(selectedWorldTarget.kind==="fort"){const f=d,a=f.active_rally,p=f.protection_until&&Date.parse(f.protection_until)>fortNow();title=(f.id==="royal_palace"?"👑 ":"🏰 ")+f.name;info="المسيطر: "+(f.owner_tribe_name||"محايد")+" · الحامية "+fmt(f.garrison_power)+" · القائد "+(f.captain_name||"غير معين");if(a){const deadline=a.status==="marching"?a.ends_at:(a.gather_ends_at||a.ends_at);actions='<p class="notice">حشد '+esc(a.tribe_name)+' · '+fmt(a.member_count)+' مشاركين · '+(a.status==="marching"?"الفيلق في الطريق · ":"ينتهي خلال ")+formatClock(Date.parse(deadline)-fortNow())+'</p>'+(a.status==="marching"?'':a.my_joined?'<p class="notice">أنت مشارك بالفعل.</p>':(myFortTribeId===a.tribe_id?'<button class="btn gold" data-join-fort-rally="'+esc(a.id)+'">انضمام للحشد بجنودك</button>':""));}else if(!p)actions='<button class="btn gold" data-create-fort-rally="1">🚩 إطلاق حشد قبيلة · 5 دقائق</button>';else actions='<p class="notice">الحصن محمي مؤقتاً.</p>';}else if(selectedWorldTarget.kind==="location"){
   const busy=d.occupied&&new Date(d.occupied_until)>new Date(worldNow()),cool=new Date(d.available_at)>new Date(worldNow());
@@ -439,13 +439,13 @@ function playPatrolBattle(result){
 }
 async function dispatchWorldMarch(type){
  if(!selectedWorldTarget)throw new Error("اختر هدفاً على الخريطة أولاً");
- const leader=$("worldLeader")?.value,units={infantry:Number($("marchInfantry")?.value||0),archers:Number($("marchArchers")?.value||0),cavalry:Number($("marchCavalry")?.value||0)};
+ const leader=$("worldLeader")?.value,units={infantry:Number($("marchInfantry")?.value||0),archers:Number($("marchArchers")?.value||0),cavalry:Number($("marchCavalry")?.value||0),siege:Number($("marchSiege")?.value||0)};
  if(!leader)throw new Error("اختر قائداً تمتلكه");
  const target=selectedWorldTarget;
  const r=await db.rpc("dispatch_world_march",{p_type:type,p_target_id:target.kind==="location"?target.data.id:null,p_target_player_id:target.kind==="player"?target.data.user_id:null,p_leader_id:leader,p_units:units});
  if(r.error)throw r.error;
  await refresh();await loadWorld();renderSelectedWorldTarget();
- msg("انطلق الفيلق!",'تم إرسال '+fmt(units.infantry+units.archers+units.cavalry)+' جندي إلى '+r.data.target_name+'. زمن الوصول '+fmt(r.data.travel_seconds)+' ثانية، والعودة محفوظة على السيرفر.');
+ msg("انطلق الفيلق!",'تم إرسال '+fmt(units.infantry+units.archers+units.cavalry+units.siege)+' جندي إلى '+r.data.target_name+'. زمن الوصول '+fmt(r.data.travel_seconds)+' ثانية، والعودة محفوظة على السيرفر.');
 }
 function setupWorldMapControls(){
  const c=$("worldMapCanvas");if(!c||c.dataset.controlsReady)return;c.dataset.controlsReady="1";
