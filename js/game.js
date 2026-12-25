@@ -397,6 +397,7 @@ function setupWorldMapControls(){
 }
 function tickWorldUI(){
  renderMarchHud();if(!$("worldMapModal")?.open)return;
+ if(Date.now()-lastTribeCrusadeRefresh>10000){lastTribeCrusadeRefresh=Date.now();loadTribeCrusadeRaid().catch(e=>console.error("tribe crusade refresh",e));}
  const now=worldNow();let due=false;
  worldMarches=worldMarches.map(m=>{
   const arrives=new Date(m.arrives_at).getTime(),gatherUntil=new Date(m.gather_until).getTime(),returns=new Date(m.returns_at).getTime();
@@ -527,7 +528,7 @@ $("submitTopup").onclick=async()=>{const key=window._selectedTopupPackage,method
 $("confirmDonation").onclick=async()=>{const g=Number($("donateGold").value||0),w=Number($("donateWheat").value||0),wood=0;const b=$("confirmDonation");b.disabled=true;try{const c=await db.rpc("contribute_tribe",{p_gold:g,p_wheat:w,p_wood:0});if(c.error)throw c.error;$("donateTribeModal").close();await refresh();await loadWorld();await openTribeModal();msg("تم التبرع","ارتفع رصيد خبرة القبيلة إلى "+fmt(c.data.xp||0)+". مكافأة القوة الحالية +"+fmt(c.data.bonus_percent||0)+"% لجميع الأعضاء.");}catch(e){msg("تعذر التبرع",e.message);}finally{b.disabled=false;}};
 let brandTaps=0,brandTapTimer=null;$("brandTitle").addEventListener("click",()=>{brandTaps++;clearTimeout(brandTapTimer);brandTapTimer=setTimeout(()=>brandTaps=0,1800);if(brandTaps>=5){brandTaps=0;showAnimatedModal($("adminModal"));loadAdminTopups().catch(e=>{ $("adminTopupsList").textContent=e.message; });}});
 
-let heroRosterCache=null,heroCurrentIndex=0,heroCurrentTrack="level",heroViewMode="list",monthlyCache=null;let missionCache=null,activeMissionTab="daily",palaceWarCache=null,tribeCrusadeCache=null;
+let heroRosterCache=null,heroCurrentIndex=0,heroCurrentTrack="level",heroViewMode="list",monthlyCache=null;let missionCache=null,activeMissionTab="daily",palaceWarCache=null,tribeCrusadeCache=null;let lastTribeCrusadeRefresh=0;
 const warIcon=name=>"<svg class=\"war-icon\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><use href=\"#war-"+name+"\"></use></svg>";const heroIcons={saladin:warIcon("crown"),muzaffar_al_din:warIcon("shield"),asad_al_din:warIcon("swords"),saif_al_din:warIcon("horse"),imad_al_din:warIcon("shield"),muin_al_din:warIcon("coins"),izz_al_din_isa:warIcon("bow"),sit_al_mulk:warIcon("crown"),al_qadi_al_fadil:warIcon("book"),isma_din:warIcon("shield"),turanshah:warIcon("horse"),shah_shahin:warIcon("swords"),usama_ibn_munqidh:warIcon("bow"),kamal_al_din:warIcon("book"),taqi:warIcon("horse"),farrokh_shah:warIcon("swords"),shihab_al_din:warIcon("catapult"),al_idrisi:warIcon("book"),qarq:warIcon("catapult"),lu_lu:warIcon("shield")};
 const heroSkillNames={saladin:["راية النصر","ثبات القائد","سيف التحرير"],asad_al_din:["اندفاع الصقور","ضربة الحسم","كسر الصفوف"],saif_al_din:["فرسان البرق","مطاردة العدو","سرعة المسير"],imad_al_din:["درع الحصون","تماسك الصف","صد الهجوم"],muin_al_din:["زاد الجيش","غنائم الوفرة","إمداد المسير"],izz_al_din_isa:["وابل السهام","عين الصقر","اختراق الدروع"]};
 async function loadHeroRoster(){const r=await db.rpc("get_hero_roster");if(r.error)throw r.error;heroRosterCache=r.data||{};return heroRosterCache;}
