@@ -371,7 +371,7 @@ function renderSelectedWorldTarget(){
   const busy=d.occupied&&new Date(d.occupied_until)>new Date(worldNow()),cool=new Date(d.available_at)>new Date(worldNow());
   title=(d.type==="gold"?"⛏️ ":d.type==="wheat"?"🌾 ":d.type==="wood"?"🌲 ":"⚔️ ")+d.name;
   info="المستوى "+d.level+" · "+(d.type==="bandit"?"قوة المعسكر "+fmt(d.enemy_power):"مدة الجمع "+fmt(d.gather_seconds)+" ثانية")+(busy?" · مشغول بفيلق آخر":cool?" · يجدد موارده":"");
-  if(d.type==="bandit")actions='<button class="btn gold" data-world-dispatch="scout">🔭 استطلاع</button><button class="btn" data-world-dispatch="attack" '+(busy||cool||!owned.length?"disabled":"")+'>⚔️ هجوم</button>';
+  if(d.type==="bandit")actions='<button class="btn gold" data-world-dispatch="scout">🔭 استطلاع</button><button class="btn gold" data-quick-patrol="1" '+(busy||cool||!owned.length?"disabled":"")+' >⚔️ معركة سريعة ضد الدورية</button>';
   else actions='<button class="btn gold" data-world-dispatch="gather" '+(busy||cool||!owned.length?"disabled":"")+'>⛏️ احتلال وجمع الموارد</button>';
  }else{
   const protectedNow=d.shield_until&&new Date(d.shield_until)>new Date();
@@ -383,6 +383,53 @@ function renderSelectedWorldTarget(){
 }
 function selectWorldPlayer(id){const p=worldMapPlayers.find(x=>x.user_id===id);if(!p||p.user_id===s?.user_id)return;selectedWorldId=id;selectedWorldTarget={kind:"player",data:p};drawWorldMap();renderSelectedWorldTarget();}
 function selectWorldLocation(id){const l=worldLocations.find(x=>x.id===id);if(!l)return;selectedWorldTarget={kind:"location",data:l};selectedWorldId=null;drawWorldMap();renderSelectedWorldTarget();}
+
+async function quickAttackCrusaderPatrol(){
+ if(!selectedWorldTarget||selectedWorldTarget.kind!=="location")throw new Error("اختر دورية صليبية أولاً");
+ const leader=$("worldLeader")?.value;
+ const units={infantry:Number($("marchInfantry")?.value||0),archers:Number($("marchArchers")?.value||0),cavalry:Number($("marchCavalry")?.value||0)};
+ if(!leader)throw new Error("اختر قائداً تمتلكه");
+ const r=await db.rpc("attack_crusader_patrol",{p_location_id:selectedWorldTarget.data.id,p_leader_id:leader,p_units:units});
+ if(r.error)throw r.error;
+ await playPatrolBattle(r.data||{});
+ await refresh();await loadWorld();renderSelectedWorldTarget();
+ const v=r.data||{};
+ msg(v.won?"انتصار على الدورية الصليبية":"انتهى الاشتباك",v.won?"حصلت على الغنائم. المصابون أُرسلوا للمستشفى تلقائياً.":"قوة الدورية كانت أعلى. الناجون عادوا والمصابون أُرسلوا للمستشفى.");
+}
+function playPatrolBattle(result){
+ return new Promise(resolve=>{
+  const modal=$("liveBattleModal"),host=$("battleGame"),skills=$("liveBattleSkills");
+  if(!window.Phaser||!modal||!host||!skills){resolve();return;}
+  showAnimatedModal(modal);host.innerHTML="";host.classList.add("phaser-active");
+  skills.innerHTML='<div class="battle-command-hint">اشتباك ميداني سريع · النتيجة محسوبة من الخادم</div>';
+  $("liveBattlePhase").textContent="اشتباك الدوريات";
+  $("liveBattleStatus").textContent=(result.won?"رايات صلاح الدين تتقدم":"الدورية الصليبية تقاوم")+" · "+String(result.patrol_name||"دورية صليبية");
+  $("liveBluePct").textContent=fmt(result.army_power||0);$("liveRedPct").textContent=fmt(result.enemy_power||0);
+  $("liveBlueHealth").style.width=(result.won?"100%":"42%");
+  $("liveRedHealth").style.width=(result.won?"0%":"38%");
+  let game=null,done=false;
+  const finish=()=>{if(done)return;done=true;if(game){game.destroy(true);game=null;}host.classList.remove("phaser-active");if(modal.open)modal.close();resolve();};
+  class PatrolScene extends Phaser.Scene{
+   constructor(){super({key:"CrusaderPatrolSkirmish"});}
+   create(){
+    const g=this.add.graphics();
+    g.fillGradientStyle(0x293e50,0x293e50,0x876443,0x876443,1);g.fillRect(0,0,900,460);
+    g.fillStyle(0x7b6041,1);g.fillPoints([{x:0,y:250},{x:180,y:220},{x:390,y:260},{x:620,y:215},{x:900,y:250},{x:900,y:460},{x:0,y:460}],true);
+    g.lineStyle(4,0xc6a36a,.7);for(let n=0;n<18;n++)g.lineBetween(n*55,270,n*55+35,460);
+    g.fillStyle(0x62452e,1);g.fillRect(420,130,95,105);g.fillTriangle(410,132,468,78,525,132);
+    const left=this.add.container(180,315),right=this.add.container(700,315);
+    const army=(container,color,light)=>{for(let n=0;n<12;n++){const xx=(n%4-1.5)*22,yy=(Math.floor(n/4)-1)*24;container.add([this.add.rectangle(xx,yy,13,24,color).setStrokeStyle(2,light),this.add.circle(xx,yy-16,6,light)]);}};
+    army(left,0x176fc2,0x9bdcff);army(right,0xb12e35,0xffc0a6);
+    this.add.text(450,35,result.won?"رايات صلاح الدين تتقدم!":"الدورية الصليبية تصمد",{fontFamily:"Tahoma",fontSize:"25px",fontStyle:"bold",color:"#ffe4a1",stroke:"#302116",strokeThickness:5}).setOrigin(.5);
+    this.tweens.add({targets:left,x:result.won?510:285,duration:1800,ease:"Sine.easeInOut"});
+    this.tweens.add({targets:right,x:result.won?760:590,alpha:result.won?0.18:1,duration:1900,ease:"Sine.easeInOut"});
+    this.time.delayedCall(3200,finish);
+   }
+  }
+  try{game=new Phaser.Game({type:Phaser.AUTO,parent:host,width:900,height:460,backgroundColor:"#293e50",render:{antialias:true},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},fps:{target:60},scene:[PatrolScene]});setTimeout(finish,4500);}catch(e){finish();}
+  modal.addEventListener("close",finish,{once:true});
+ });
+}
 async function dispatchWorldMarch(type){
  if(!selectedWorldTarget)throw new Error("اختر هدفاً على الخريطة أولاً");
  const leader=$("worldLeader")?.value,units={infantry:Number($("marchInfantry")?.value||0),archers:Number($("marchArchers")?.value||0),cavalry:Number($("marchCavalry")?.value||0)};
@@ -428,7 +475,7 @@ cityCanvas.addEventListener("pointerup",e=>{if(!cityDrag)return;let moved=cityDr
 $("worldMapCanvas").addEventListener("click",e=>{const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)*900/r.width,y=(e.clientY-r.top)*620/r.height;let pts=window._saladinMapPoints||[],p=pts.sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(p&&Math.hypot(p.x-x,p.y-y)<38)selectWorldPlayer(p.p.user_id);});
 $("hudCreateTribe").onclick=()=>showAnimatedModal($("createTribeModal"));$("hudRefreshTribes").onclick=async()=>{try{await loadWorld();openTribeModal();}catch(e){msg("تعذر التحديث",e.message);}};
 $("bossAttack").onclick=async()=>{const b=$("bossAttack");b.disabled=true;try{animateBattleImpact();raidScene={start:performance.now(),duration:2400};await new Promise(r=>setTimeout(r,2400));raidScene=null;const r=await db.rpc("attack_world_boss");if(r.error)throw r.error;const v=r.data||{};bossDamageFx.push({damage:Number(v.damage||0),start:performance.now()});await refresh();await loadWorldBoss();msg(v.boss_defeated?"انتصار جماعي!":"ضربة موجعة للزعيم","ألحقت "+fmt(v.damage)+" ضرر بالزعيم. صندوق الغنائم: "+fmt(v.gold)+" ذهب · "+fmt(v.wheat)+" قمح · "+fmt(v.wood)+" خشب. +"+fmt(v.xp)+" خبرة.");}catch(e){raidScene=null;msg("تعذر الهجوم",e.message);}finally{b.disabled=false;}};
-document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.openCampaign){$("buildingModal").close();openCampaignScreen();}if(b.id==="openMail"){b.disabled=true;try{await openMail();}catch(e){msg("تعذر فتح البريد",e.message);}finally{b.disabled=false;}}if(b.dataset.selectWorld)selectWorldPlayer(b.dataset.selectWorld);if(b.dataset.selectFort)selectWorldFort(b.dataset.selectFort);if(b.dataset.createFortRally){b.disabled=true;try{await createFortRally();}catch(e){msg("تعذر إطلاق الحشد",e.message);}finally{b.disabled=false;}}if(b.dataset.joinFortRally){b.disabled=true;try{await joinFortRally(b.dataset.joinFortRally);}catch(e){msg("تعذر الانضمام للحشد",e.message);}finally{b.disabled=false;}}if(b.dataset.worldDispatch){b.disabled=true;try{await dispatchWorldMarch(b.dataset.worldDispatch);}catch(e){msg("تعذر إرسال الفيلق",e.message);}finally{b.disabled=false;}}if(b.id==="worldZoomIn"||b.id==="worldZoomOut"){const before=worldView.scale;worldView.scale=Math.max(.38,Math.min(2.4,before*(b.id==="worldZoomIn"?1.18:.85)));const c=$("worldMapCanvas"),cx=c.width/2,cy=c.height/2;worldView.x=cx-(cx-worldView.x)*worldView.scale/before;worldView.y=cy-(cy-worldView.y)*worldView.scale/before;drawWorldMap();}if(b.id==="worldCenter"){centerWorldOnPlayer();drawWorldMap();}if(b.id==="saveLineup"){const vals=[...document.querySelectorAll("[data-lineup-slot]")].map(x=>x.value).filter(Boolean);if(new Set(vals).size!==vals.length){msg("تشكيل غير صالح","لا يمكن اختيار القائد نفسه في أكثر من خانة.");return;}b.disabled=true;db.rpc("set_commander_lineup",{p_leaders:vals}).then(async r=>{if(r.error)throw r.error;await refresh();$("buildingModal").close();openArmyModal();msg("تم حفظ التشكيل","قادة الهجوم والدفاع النشطون: "+vals.length+".");}).catch(e=>msg("تعذر حفظ التشكيل",e.message)).finally(()=>b.disabled=false);}if(b.id==="openAchievements")openAchievements();if(b.dataset.claimAchievement){b.disabled=true;try{const r=await db.rpc("claim_commander_achievement",{p_key:b.dataset.claimAchievement});if(r.error)throw r.error;await refresh();await openAchievements();msg("إنجاز جديد!","استلمت "+fmt(r.data.gold)+" ذهب مقابل "+r.data.title+".");}catch(e){msg("تعذر استلام المكافأة",e.message);}finally{b.disabled=false;}}if(b.id==="claimDailyShield"||b.id==="buyPeaceShield"){b.disabled=true;try{const r=await db.rpc(b.id==="claimDailyShield"?"claim_daily_shield":"purchase_peace_shield");if(r.error)throw r.error;await refresh();renderShieldStatus();drawWorldMap();msg("درع الحماية جاهز","قلعتك محمية لمدة ساعتين. لا يمكن للاعبين الآخرين مهاجمتك خلال هذه المدة.");}catch(e){msg("تعذر تفعيل الدرع",e.message);}finally{b.disabled=false;}}});
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.openCampaign){$("buildingModal").close();openCampaignScreen();}if(b.id==="openMail"){b.disabled=true;try{await openMail();}catch(e){msg("تعذر فتح البريد",e.message);}finally{b.disabled=false;}}if(b.dataset.selectWorld)selectWorldPlayer(b.dataset.selectWorld);if(b.dataset.selectFort)selectWorldFort(b.dataset.selectFort);if(b.dataset.createFortRally){b.disabled=true;try{await createFortRally();}catch(e){msg("تعذر إطلاق الحشد",e.message);}finally{b.disabled=false;}}if(b.dataset.joinFortRally){b.disabled=true;try{await joinFortRally(b.dataset.joinFortRally);}catch(e){msg("تعذر الانضمام للحشد",e.message);}finally{b.disabled=false;}}if(b.dataset.worldDispatch){b.disabled=true;try{await dispatchWorldMarch(b.dataset.worldDispatch);}catch(e){msg("تعذر إرسال الفيلق",e.message);}finally{b.disabled=false;}}if(b.dataset.quickPatrol){b.disabled=true;try{await quickAttackCrusaderPatrol();}catch(e){msg("تعذر مهاجمة الدورية",e.message);}finally{b.disabled=false;}}if(b.id==="worldZoomIn"||b.id==="worldZoomOut"){const before=worldView.scale;worldView.scale=Math.max(.38,Math.min(2.4,before*(b.id==="worldZoomIn"?1.18:.85)));const c=$("worldMapCanvas"),cx=c.width/2,cy=c.height/2;worldView.x=cx-(cx-worldView.x)*worldView.scale/before;worldView.y=cy-(cy-worldView.y)*worldView.scale/before;drawWorldMap();}if(b.id==="worldCenter"){centerWorldOnPlayer();drawWorldMap();}if(b.id==="saveLineup"){const vals=[...document.querySelectorAll("[data-lineup-slot]")].map(x=>x.value).filter(Boolean);if(new Set(vals).size!==vals.length){msg("تشكيل غير صالح","لا يمكن اختيار القائد نفسه في أكثر من خانة.");return;}b.disabled=true;db.rpc("set_commander_lineup",{p_leaders:vals}).then(async r=>{if(r.error)throw r.error;await refresh();$("buildingModal").close();openArmyModal();msg("تم حفظ التشكيل","قادة الهجوم والدفاع النشطون: "+vals.length+".");}).catch(e=>msg("تعذر حفظ التشكيل",e.message)).finally(()=>b.disabled=false);}if(b.id==="openAchievements")openAchievements();if(b.dataset.claimAchievement){b.disabled=true;try{const r=await db.rpc("claim_commander_achievement",{p_key:b.dataset.claimAchievement});if(r.error)throw r.error;await refresh();await openAchievements();msg("إنجاز جديد!","استلمت "+fmt(r.data.gold)+" ذهب مقابل "+r.data.title+".");}catch(e){msg("تعذر استلام المكافأة",e.message);}finally{b.disabled=false;}}if(b.id==="claimDailyShield"||b.id==="buyPeaceShield"){b.disabled=true;try{const r=await db.rpc(b.id==="claimDailyShield"?"claim_daily_shield":"purchase_peace_shield");if(r.error)throw r.error;await refresh();renderShieldStatus();drawWorldMap();msg("درع الحماية جاهز","قلعتك محمية لمدة ساعتين. لا يمكن للاعبين الآخرين مهاجمتك خلال هذه المدة.");}catch(e){msg("تعذر تفعيل الدرع",e.message);}finally{b.disabled=false;}}});
 
 function startCanvas(){if(rafStarted)return;rafStarted=true;if(ctx)cityLoop();const loop=()=>{frame++;if(ctx)drawScene();drawBossArena();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 function playLiveBattle(info={}){
