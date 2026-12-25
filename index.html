@@ -330,7 +330,9 @@ dialog.city-modal input::placeholder,dialog.city-modal textarea::placeholder{col
 </style><style id="castle-mobile-render-fix">
 .city-screen{z-index:1;background:radial-gradient(ellipse at 50% 46%,#3c6045 0%,#172b23 72%,#101b19 100%)}
 .city-viewport{background:radial-gradient(ellipse at 50% 50%,#567d57 0%,#263e31 68%,#14251e 100%)}
-#cityCanvas{background:transparent;filter:contrast(1.08) saturate(1.02)}
+#cityCanvas{background:transparent;filter:contrast(1.08) saturate(1.02);object-fit:fill;width:100%;height:100%;display:block}
+.city-screen{height:100%;min-height:0;inset:auto;position:relative;left:auto;right:auto;transform:none;max-width:none}
+.city-viewport{inset:0;width:100%;height:100%;min-height:0;isolation:isolate}
 #monthlyMissionsModal .monthly-mission{background:linear-gradient(145deg,#142e25,#1d4435)!important;border:1px solid #b89545!important;box-shadow:inset 0 1px 0 #ffffff12,0 5px 14px #0005;color:#fff0c8}
 #monthlyMissionsModal .monthly-mission b{color:#f5d575!important}
 #monthlyMissionsModal .monthly-mission small{color:#e1d4b5!important}
