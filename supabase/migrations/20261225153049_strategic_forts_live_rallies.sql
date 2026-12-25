@@ -104,7 +104,7 @@ revoke all on function private.create_fort_rally(text,text,jsonb) from public,an
 revoke all on function private.join_fort_rally(uuid,text,jsonb) from public,anon,authenticated;
 revoke all on function public.get_strategic_forts() from public,anon;
 revoke all on function public.create_fort_rally(text,text,jsonb) from public,anon;
-revoke all on function public.join_fort_rally(uuid,text,text,jsonb) from public,anon;
+revoke all on function public.join_fort_rally(uuid,text,jsonb) from public,anon;
 grant execute on function public.get_strategic_forts() to authenticated;
 grant execute on function public.create_fort_rally(text,text,jsonb) to authenticated;
 grant execute on function public.join_fort_rally(uuid,text,jsonb) to authenticated;
