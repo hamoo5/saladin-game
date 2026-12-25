@@ -1,0 +1,11 @@
+alter table private.campaign_battle_sessions add column if not exists tactical_orders jsonb not null default '[]'::jsonb, add column if not exists tactical_control_bonus numeric not null default 0;
+create or replace function private.record_campaign_tactical_order(p_unit text,p_target jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+declare u uuid:=auth.uid();b private.campaign_battle_sessions%rowtype;orders jsonb;bonus numeric;
+begin if u is null then raise exception 'جلسة اللاعب غير صالحة';end if;if p_unit not in ('infantry','cavalry','archers') then raise exception 'نوع الوحدة غير صالح';end if;
+if coalesce((p_target->>'x')::numeric,-1)<0 or coalesce((p_target->>'x')::numeric,901)>900 or coalesce((p_target->>'y')::numeric,-1)<0 or coalesce((p_target->>'y')::numeric,461)>460 then raise exception 'إحداثيات الهدف غير صالحة';end if;
+select * into b from private.campaign_battle_sessions where user_id=u for update;if not found then raise exception 'لا توجد معركة نشطة';end if;orders:=coalesce(b.tactical_orders,'[]'::jsonb);
+if not exists(select 1 from jsonb_array_elements(orders) x where x->>'unit'=p_unit) then orders:=orders||jsonb_build_array(jsonb_build_object('unit',p_unit,'target',p_target,'ordered_at',now()));end if;
+bonus:=least(0.12,jsonb_array_length(orders)*0.04);update private.campaign_battle_sessions set tactical_orders=orders,tactical_control_bonus=bonus where user_id=u;return jsonb_build_object('success',true,'orders',orders,'tactical_bonus',bonus);end $$;
+revoke all on function private.record_campaign_tactical_order(text,jsonb) from public,anon;grant execute on function private.record_campaign_tactical_order(text,jsonb) to authenticated;
+create or replace function public.record_campaign_tactical_order(p_unit text,p_target jsonb) returns jsonb language sql security invoker set search_path='' as $$ select private.record_campaign_tactical_order(p_unit,p_target); $$;
+revoke all on function public.record_campaign_tactical_order(text,jsonb) from public,anon;grant execute on function public.record_campaign_tactical_order(text,jsonb) to authenticated;
