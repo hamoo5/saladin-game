@@ -880,7 +880,7 @@ document.addEventListener("click",async e=>{
  if(b.dataset.openMonthly){await openMonthlyMissions();}
  if(b.dataset.worldSlot!==undefined){worldFormationState.slot=Number(b.dataset.worldSlot);renderWorldFormation();}
  if(b.dataset.worldHero){const id=b.dataset.worldHero;if(worldFormationState.heroes.includes(id)){msg("البطل مُعيّن بالفعل","اختر بطلاً آخر.");return;}worldFormationState.heroes[worldFormationState.slot]=id;worldFormationState.slot=Math.min(4,worldFormationState.slot+1);renderWorldFormation();}
- if(b.dataset.worldStartAttack){try{await startWorldPatrolFormation(b);}catch(x){msg("تعذر بدء المعركة",x.message);}}
+ if(b.dataset.worldStartAttack!==undefined){try{await startWorldPatrolFormation(b);}catch(x){msg("تعذر بدء المعركة",x.message);}}
  if(b.dataset.campaignSelect){campaignSelectedStage=Number(b.dataset.campaignSelect);renderCampaignScreen();}
  if(b.dataset.campSlot!==undefined){activeCampaignHeroSlot=Number(b.dataset.campSlot);renderCampaignScreen();}
  if(b.dataset.campAssign){const id=b.dataset.campAssign,chosen=[...document.querySelectorAll("[data-camp-slot]")].map(x=>x.dataset.heroId||"");if(chosen.includes(id)){msg("البطل مُعيّن بالفعل","اختر بطلاً آخر أو أفرغ خانته.");return;}chosen[activeCampaignHeroSlot]=id;heroRosterCache={...heroRosterCache,frontline:chosen.slice(0,3),backline:chosen.slice(3,5)};activeCampaignHeroSlot=Math.min(4,activeCampaignHeroSlot+1);renderCampaignScreen();}
