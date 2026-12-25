@@ -416,57 +416,71 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
 function startCanvas(){if(rafStarted)return;rafStarted=true;cityLoop();const loop=()=>{frame++;drawScene();drawBossArena();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 function playLiveBattle(info={}){
  return new Promise(resolve=>{
-  const modal=$("liveBattleModal"),canvas=$("liveBattleCanvas"),c=canvas.getContext("2d"),start=performance.now(),duration=6400;
+  const modal=$("liveBattleModal"),canvas=$("liveBattleCanvas"),c=canvas.getContext("2d"),start=performance.now(),duration=24000;
   const blueMax=Math.max(1,Number(info.army_power||1000)),redMax=Math.max(1,Number(info.required_power||blueMax*.9));
   const heroes=(info.heroes||[]).filter(h=>h&&h.hero_id);
-  const skillKinds=heroes.map(h=>{if(["asad_al_din","turanshah","farrokh_shah","shah_shahin","saif_al_din","taqi","saladin"].includes(h.hero_id))return {type:"strike",icon:"⚔",label:"ضربة جماعية"};if(["muzaffar_al_din","imad_al_din","isma_din"].includes(h.hero_id))return {type:"shield",icon:"🛡",label:"درع الصفوف"};return {type:"heal",icon:"✚",label:"دعم وإمداد"};});
-  const state={used:heroes.map(()=>false),energy:heroes.map(()=>0),blueBonus:0,redDamage:0,flashUntil:0,flashType:"",flashLabel:""};
+  const skillKinds=heroes.map(h=>{if(["asad_al_din","turanshah","farrokh_shah","shah_shahin","saif_al_din","taqi","saladin"].includes(h.hero_id))return {type:"strike",icon:"🏹",label:"وابل سهام"};if(["muzaffar_al_din","imad_al_din","isma_din"].includes(h.hero_id))return {type:"shield",icon:"🛡",label:"درع الصفوف"};return {type:"heal",icon:"🐎",label:"هجمة مساندة"};});
+  const unitDefs=[{id:"infantry",name:"المشاة",color:"#277fc1",icon:"🛡",x:175,y:330},{id:"cavalry",name:"الفرسان",color:"#b88a32",icon:"🐎",x:130,y:390},{id:"archers",name:"الرماة",color:"#398b63",icon:"🏹",x:105,y:270}];
+  const state={used:heroes.map(()=>false),energy:heroes.map(()=>0),blueBonus:0,redDamage:0,flashUntil:0,flashType:"",flashLabel:"",selectedUnit:"infantry",selectedSkill:-1,skillTarget:null,damage:0,
+   units:Object.fromEntries(unitDefs.map(u=>[u.id,{x:u.x,y:u.y,tx:u.x,ty:u.y,count:Math.max(3,Math.min(9,Math.round(Number(info.units?.[u.id]||12)/10)))}]))};
   const skillBox=$("liveBattleSkills");
-  skillBox.innerHTML=heroes.length?heroes.map((h,i)=>{const kind=skillKinds[i],skill=(heroSkillNames[h.hero_id]||[])[0]||kind.label;return '<button type="button" class="live-skill" data-live-skill="'+i+'" disabled aria-label="مهارة '+esc(h.name)+'"><span class="skill-icon">'+kind.icon+'</span><span class="skill-copy"><b>'+esc(h.name)+'</b><small>'+esc(skill)+' · '+kind.label+'</small></span><span class="skill-energy" data-energy="'+i+'">0%</span></button>';}).join(""):'<div style="color:#e7d5a7;font-size:11px;padding:5px">لم يتم اختيار أبطال لهذه المعركة</div>';
+  skillBox.innerHTML='<div class="battle-command-hint">① اختر وحدة من جيشك ② المس نقطة التحرك أو العدو لتوجيهها · اضغط مهارة جاهزة ثم حدد منطقة الضربة</div><div class="battle-unit-controls">'+unitDefs.map(u=>'<button type="button" class="battle-unit '+(u.id===state.selectedUnit?"active":"")+'" data-battle-unit="'+u.id+'">'+u.icon+' '+u.name+'</button>').join("")+'</div>'+
+   (heroes.length?heroes.map((h,i)=>{const kind=skillKinds[i],skill=(heroSkillNames[h.hero_id]||[])[0]||kind.label;return '<button type="button" class="live-skill" data-live-skill="'+i+'" disabled aria-label="مهارة '+esc(h.name)+'"><span class="skill-icon">'+kind.icon+'</span><span class="skill-copy"><b>'+esc(h.name)+'</b><small>'+esc(skill)+' · '+kind.label+'</small></span><span class="skill-energy" data-energy="'+i+'">0%</span></button>';}).join(""):'<div style="color:#e7d5a7;font-size:11px;padding:5px">لم يتم اختيار أبطال لهذه المعركة</div>');
   modal.showModal();
   const skillHandler=async e=>{
+   const unit=e.target.closest("[data-battle-unit]");if(unit){state.selectedUnit=unit.dataset.battleUnit;skillBox.querySelectorAll("[data-battle-unit]").forEach(x=>x.classList.toggle("active",x===unit));$("liveBattleStatus").textContent="تم تحديد "+unitDefs.find(x=>x.id===state.selectedUnit).name+"؛ المس وجهتها في الساحة.";return;}
    const btn=e.target.closest("[data-live-skill]");if(!btn)return;
    const i=Number(btn.dataset.liveSkill),kind=skillKinds[i],hero=heroes[i];
    if(!kind||!hero||state.used[i]||state.energy[i]<100||btn.dataset.pending==="1")return;
-   btn.dataset.pending="1";btn.disabled=true;btn.querySelector(".skill-energy").textContent="جارٍ...";
-   try{
-    const activation=await db.rpc("activate_campaign_hero_skill",{p_hero_id:hero.hero_id});
-    if(activation.error)throw activation.error;
-    const effect=activation.data||{};
-    if(!effect.success)throw new Error("لم يؤكد الخادم تفعيل المهارة");
-    state.used[i]=true;btn.classList.remove("ready");btn.querySelector(".skill-energy").textContent="تم";
-    const actualType=effect.effect_type||kind.type;
-    if(actualType==="strike")state.redDamage=Math.min(.72,state.redDamage+Number(effect.attack_bonus||0)*1.65);
-    else if(actualType==="shield")state.blueBonus=Math.min(.42,state.blueBonus+Number(effect.defense_bonus||0));
-    else state.blueBonus=Math.min(.48,state.blueBonus+Number(effect.support_bonus||0)*1.25);
-    state.flashUntil=performance.now()+1100;state.flashType=actualType;state.flashLabel=kind.label+" · "+String(hero.name||"البطل");
-    $("liveBattleStatus").textContent="✨ تم تفعيل مهارة "+hero.name+" واعتماد تأثيرها في نتيجة المعركة";
-    canvas.classList.remove("skill-shake");void canvas.offsetWidth;canvas.classList.add("skill-shake");
-    setTimeout(()=>canvas.classList.remove("skill-shake"),460);
-   }catch(error){
-    btn.dataset.pending="";btn.disabled=false;btn.querySelector(".skill-energy").textContent="إعادة";
-    $("liveBattleStatus").textContent="تعذر اعتماد المهارة: "+(error.message||"تحقق من الاتصال وحاول مجدداً");
-   }
+   state.selectedSkill=i;state.skillTarget=null;canvas.classList.add("targeting-skill");
+   $("liveBattleStatus").textContent="حدد منطقة الضربة على ساحة المعركة لتفعيل "+hero.name;
+   skillBox.querySelectorAll("[data-live-skill]").forEach(x=>x.classList.toggle("targeting",x===btn));
   };
-  skillBox.addEventListener("click",skillHandler);
+  const point=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};};
+  const canvasHandler=async e=>{
+   const p=point(e);
+   if(state.selectedSkill>=0){
+    const i=state.selectedSkill,kind=skillKinds[i],hero=heroes[i],btn=skillBox.querySelector('[data-live-skill="'+i+'"]');
+    if(!btn||state.used[i]||btn.dataset.pending==="1")return;
+    state.selectedSkill=-1;btn.dataset.pending="1";btn.disabled=true;btn.querySelector(".skill-energy").textContent="جارٍ...";
+    state.skillTarget=p;canvas.classList.remove("targeting-skill");skillBox.querySelectorAll("[data-live-skill]").forEach(x=>x.classList.remove("targeting"));
+    try{
+     const activation=await db.rpc("activate_campaign_hero_skill",{p_hero_id:hero.hero_id});
+     if(activation.error)throw activation.error;const effect=activation.data||{};if(!effect.success)throw new Error("لم يؤكد الخادم تفعيل المهارة");
+     state.used[i]=true;btn.classList.remove("ready");btn.querySelector(".skill-energy").textContent="تم";
+     const actualType=effect.effect_type||kind.type;
+     if(actualType==="strike")state.redDamage=Math.min(.78,state.redDamage+Number(effect.attack_bonus||0)*1.9);
+     else if(actualType==="shield")state.blueBonus=Math.min(.48,state.blueBonus+Number(effect.defense_bonus||0));
+     else state.blueBonus=Math.min(.5,state.blueBonus+Number(effect.support_bonus||0)*1.3);
+     state.flashUntil=performance.now()+1600;state.flashType=actualType;state.flashLabel=kind.label+" · "+hero.name;state.damage+=Math.round(redMax*(actualType==="strike"?.18:.08));
+     $("liveBattleStatus").textContent="✨ "+hero.name+" أطلق "+kind.label+" في المنطقة المحددة!";
+     canvas.classList.remove("skill-shake");void canvas.offsetWidth;canvas.classList.add("skill-shake");setTimeout(()=>canvas.classList.remove("skill-shake"),460);
+    }catch(error){btn.dataset.pending="";btn.disabled=false;btn.querySelector(".skill-energy").textContent="إعادة";$("liveBattleStatus").textContent="تعذر اعتماد المهارة: "+(error.message||"حاول مجدداً");}
+    return;
+   }
+   if(p.x<450&&p.y>210){const nearest=unitDefs.map(u=>({u,d:Math.hypot(p.x-state.units[u.id].x,p.y-state.units[u.id].y)})).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<105){state.selectedUnit=nearest.u.id;skillBox.querySelectorAll("[data-battle-unit]").forEach(x=>x.classList.toggle("active",x.dataset.battleUnit===state.selectedUnit));$("liveBattleStatus").textContent="تم تحديد "+nearest.u.name+"؛ المس وجهتها.";return;}}
+   const selected=state.units[state.selectedUnit];selected.tx=Math.max(35,Math.min(420,p.x));selected.ty=Math.max(210,Math.min(430,p.y));selected.commandUntil=performance.now()+1300;
+   $("liveBattleStatus").textContent="أوامر جديدة: "+unitDefs.find(x=>x.id===state.selectedUnit).name+" تتحرك إلى الإحداثيات المحددة.";
+  };
+  skillBox.addEventListener("click",skillHandler);canvas.addEventListener("pointerdown",canvasHandler);
   const draw=now=>{
    const elapsed=now-start,t=Math.min(1,elapsed/duration),w=900,h=460;c.clearRect(0,0,w,h);
    const sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#253e50");sky.addColorStop(.58,"#9b7852");sky.addColorStop(1,"#493629");c.fillStyle=sky;c.fillRect(0,0,w,h);
    c.fillStyle="#604832";c.beginPath();c.moveTo(0,300);c.quadraticCurveTo(420,250,900,305);c.lineTo(900,460);c.lineTo(0,460);c.fill();
    for(let i=0;i<8;i++){c.fillStyle=i%2?"#d9c28a":"#b79b67";c.fillRect(390+i*18,250-(i%3)*8,12,25+(i%3)*8);}
-   const clash=Math.max(0,Math.min(1,(t-.18)/.62));let blueHp=Math.max(.08,1-t*.9)+state.blueBonus,redHp=Math.max(0,1-t*(blueMax>=redMax?.98:1.12))-state.redDamage;blueHp=Math.max(.08,Math.min(1,blueHp));redHp=Math.max(0,Math.min(1,redHp));
-   const soldier=(x,y,color,phase,side)=>{c.save();c.translate(x+Math.sin(now/170+phase)*2,y);c.fillStyle="#1a1b1d55";c.beginPath();c.ellipse(0,22,13,5,0,0,7);c.fill();c.fillStyle="#d9bd83";c.beginPath();c.arc(0,-13,7,0,7);c.fill();c.fillStyle=color;c.fillRect(-7,-7,14,22);c.strokeStyle="#e7d6ad";c.lineWidth=3;c.beginPath();c.moveTo(-4,13);c.lineTo(-8+Math.sin(now/90+phase)*4,25);c.moveTo(4,13);c.lineTo(8-Math.sin(now/90+phase)*4,25);c.stroke();c.strokeStyle="#c8cbd0";c.lineWidth=3;c.beginPath();c.moveTo(side*4,-3);c.lineTo(side*(17+Math.sin(now/75+phase)*8),-18);c.stroke();c.fillStyle=color==="#277fc1"?"#a9dcff":"#ffb3a0";c.fillRect(-7,-22,14,5);c.restore();};
-   for(let row=0;row<3;row++)for(let col=0;col<9;col++)soldier(90+col*25+clash*115+Math.sin(now/220+row+col)*3,330+row*38,"#277fc1",row*9+col,1);
-   for(let row=0;row<3;row++)for(let col=0;col<9;col++)soldier(810-col*25-clash*115+Math.sin(now/210+row+col)*3,330+row*38,"#b83e38",row*9+col,-1);
-   for(let i=0;i<9;i++){const p=(t*1.7+i/9)%1,x=170+p*560,y=315+Math.sin(p*9+i)*60;c.strokeStyle="#f5e3b0";c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x+28,y-10);c.stroke();c.fillStyle="#e6d6aa";c.beginPath();c.arc(x+28,y-10,3,0,7);c.fill();}
-   if(t>.3)for(let i=0;i<7;i++){const phase=(now/180+i*1.7)%6,x=450+Math.sin(phase)*150,y=280+(i%3)*37;c.globalAlpha=.35+Math.abs(Math.sin(phase))*.6;c.strokeStyle="#fff0a0";c.lineWidth=5;c.beginPath();c.moveTo(x-9,y-13);c.lineTo(x+9,y+13);c.moveTo(x+9,y-13);c.lineTo(x-9,y+13);c.stroke();if(i%2===0){c.globalAlpha=1;c.font="bold 22px system-ui";c.fillStyle="#ffe08a";c.fillText("-"+(80+i*17),x+12,y-20-(now/35%35));}}
-   c.globalAlpha=1;
-   if(now<state.flashUntil){const pulse=(state.flashUntil-now)/950;c.fillStyle=state.flashType==="strike"?"rgba(255,224,117,"+(.2+pulse*.25)+")":state.flashType==="shield"?"rgba(76,174,255,"+(.16+pulse*.2)+")":"rgba(109,255,166,"+(.16+pulse*.2)+")";c.fillRect(0,0,w,h);c.strokeStyle=state.flashType==="strike"?"#ffe17a":state.flashType==="shield"?"#8bd8ff":"#a6ffb7";c.lineWidth=12;c.beginPath();c.arc(450,260,80+(1-pulse)*120,0,Math.PI*2);c.stroke();c.font="bold 30px system-ui";c.textAlign="center";c.fillStyle="#fff2c4";c.shadowColor="#000";c.shadowBlur=12;c.fillText(state.flashLabel,450,180);c.shadowBlur=0;}
-   c.font="bold 22px system-ui";c.textAlign="center";c.fillStyle="#d9edff";c.fillText("جيش صلاح الدين",180,62);c.fillStyle="#ffd0c6";c.fillText(info.enemy_name||"جيش الخصم",720,62);c.fillStyle="#f5d779";c.font="bold 18px system-ui";c.fillText(t<.28?"تقدّم الصفوف":t<.78?"اشتباك السيوف والرماح":"حسم المعركة",450,105);
-   $("liveBlueHealth").style.width=(blueHp*100)+"%";$("liveRedHealth").style.width=(redHp*100)+"%";$("liveBluePct").textContent=Math.round(blueHp*100)+"%";$("liveRedPct").textContent=Math.round(redHp*100)+"%";$("liveBattlePhase").textContent=t<.28?"تقدّم الصفوف":t<.78?"اشتباك مباشر":"الضربة الحاسمة";
-   if(now>=state.flashUntil)$("liveBattleStatus").textContent=t<.28?"الرايات تتقدم والسهام تعبر الميدان":t<.78?"وميض السيوف وتراجع صفوف العدو":"انتهى الاشتباك، يجري تثبيت النتيجة";
-   heroes.forEach((hero,i)=>{if(state.used[i])return;state.energy[i]=Math.min(100,Math.max(state.energy[i],elapsed/3900*100));const btn=skillBox.querySelector('[data-live-skill="'+i+'"]');if(!btn)return;btn.style.setProperty("--charge",state.energy[i]/100);btn.querySelector("[data-energy]").textContent=Math.floor(state.energy[i])+"%";if(state.energy[i]>=100&&!btn.classList.contains("ready")){btn.disabled=false;btn.classList.add("ready");btn.querySelector("[data-energy]").textContent="جاهز";}});
-   if(t<1)requestAnimationFrame(draw);else{skillBox.removeEventListener("click",skillHandler);modal.close();resolve();}
+   const clash=Math.max(0,Math.min(1,(t-.12)/.82));
+   const blueHp=Math.max(.08,Math.min(1,1-t*.7+state.blueBonus)),redHp=Math.max(0,Math.min(1,1-t*(blueMax>=redMax?.88:1.05)-state.redDamage));
+   const soldier=(x,y,color,phase,side,type)=>{c.save();c.translate(x+Math.sin(now/170+phase)*2,y);c.fillStyle="#1a1b1d55";c.beginPath();c.ellipse(0,22,13,5,0,0,7);c.fill();c.fillStyle="#d9bd83";c.beginPath();c.arc(0,-13,7,0,7);c.fill();c.fillStyle=color;c.fillRect(-7,-7,14,22);c.strokeStyle="#e7d6ad";c.lineWidth=3;c.beginPath();c.moveTo(-4,13);c.lineTo(-8+Math.sin(now/90+phase)*4,25);c.moveTo(4,13);c.lineTo(8-Math.sin(now/90+phase)*4,25);c.stroke();c.strokeStyle="#c8cbd0";c.lineWidth=type==="archers"?2:3;c.beginPath();c.moveTo(side*4,-3);c.lineTo(side*(type==="archers"?12:17),-18);c.stroke();if(type==="cavalry"){c.fillStyle="#d9bd83";c.fillRect(-15,7,30,6);}c.fillStyle=color==="#277fc1"?"#a9dcff":"#ffb3a0";c.fillRect(-7,-22,14,5);c.restore();};
+   unitDefs.forEach((u,ui)=>{const unit=state.units[u.id],dx=unit.tx-unit.x,dy=unit.ty-unit.y,dist=Math.hypot(dx,dy);if(dist>2){unit.x+=dx*.035;unit.y+=dy*.035;}const x=unit.x,y=unit.y;for(let n=0;n<unit.count;n++){const col=n%5,row=Math.floor(n/5);soldier(x+col*15-30+Math.sin(now/210+n)*2,y+row*22-15,u.color,n+ui,1,u.id);}if(u.id===state.selectedUnit){c.strokeStyle="#ffe17a";c.lineWidth=3;c.setLineDash([8,5]);c.beginPath();c.ellipse(x,y+5,48,34,0,0,Math.PI*2);c.stroke();c.setLineDash([]);c.fillStyle="#fff0ad";c.font="bold 15px system-ui";c.textAlign="center";c.fillText("▼ "+u.name,x,y-43);}if(unit.commandUntil>now){c.strokeStyle=u.color;c.lineWidth=3;c.beginPath();c.moveTo(x,y);c.lineTo(unit.tx,unit.ty);c.stroke();}});
+   for(let row=0;row<3;row++)for(let col=0;col<8;col++)soldier(810-col*24-clash*115+Math.sin(now/210+row+col)*3,330+row*38,"#b83e38",row*9+col,-1,"infantry");
+   for(let i=0;i<8;i++){const p=(t*1.7+i/8)%1,x=170+p*560,y=315+Math.sin(p*9+i)*60;c.strokeStyle="#f5e3b0";c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x+28,y-10);c.stroke();c.fillStyle="#e6d6aa";c.beginPath();c.arc(x+28,y-10,3,0,7);c.fill();}
+   if(state.skillTarget&&now<state.flashUntil){const pulse=(state.flashUntil-now)/1500;c.save();c.globalAlpha=.4+pulse*.45;c.strokeStyle="#fff0a0";c.fillStyle="rgba(255,210,90,.2)";c.lineWidth=8;c.beginPath();c.arc(state.skillTarget.x,state.skillTarget.y,95+(1-pulse)*30,0,Math.PI*2);c.fill();c.stroke();c.font="bold 32px system-ui";c.textAlign="center";c.fillStyle="#fff2c4";c.shadowColor="#000";c.shadowBlur=12;c.fillText(state.flashType==="strike"?"وابل سهام":state.flashType==="shield"?"درع الصفوف":"هجمة مساندة",state.skillTarget.x,state.skillTarget.y-110);c.fillStyle="#ffe16b";c.font="bold 26px system-ui";c.fillText("-"+fmt(Math.round(redMax*.18)),state.skillTarget.x+30,state.skillTarget.y-35);c.restore();}
+   if(now<state.flashUntil){c.fillStyle=state.flashType==="strike"?"rgba(255,224,117,.10)":state.flashType==="shield"?"rgba(76,174,255,.10)":"rgba(109,255,166,.10)";c.fillRect(0,0,w,h);}
+   c.font="bold 22px system-ui";c.textAlign="center";c.fillStyle="#d9edff";c.fillText("جيش صلاح الدين",180,62);c.fillStyle="#ffd0c6";c.fillText(info.enemy_name||"جيش الخصم",720,62);c.fillStyle="#f5d779";c.font="bold 18px system-ui";c.fillText(t<.25?"المناورة وتوجيه الوحدات":t<.75?"اشتباك تكتيكي مباشر":"الضربة الحاسمة",450,105);
+   $("liveBlueHealth").style.width=(blueHp*100)+"%";$("liveRedHealth").style.width=(redHp*100)+"%";$("liveBluePct").textContent=Math.round(blueHp*100)+"%";$("liveRedPct").textContent=Math.round(redHp*100)+"%";$("liveBattlePhase").textContent=t<.25?"توجيه الأوامر":t<.75?"اشتباك تكتيكي":"حسم المعركة";
+   if(now>=state.flashUntil)$("liveBattleStatus").textContent=state.selectedSkill>=0?"المس الساحة لتحديد منطقة المهارة":t<.25?"اختر وحدتك وحدد وجهتها باللمس":t<.75?"أدر وحداتك واضرب نقاط ضعف العدو":"تستعد الجيوش للحسم النهائي";
+   heroes.forEach((hero,i)=>{if(state.used[i])return;state.energy[i]=Math.min(100,elapsed/10500*100);const btn=skillBox.querySelector('[data-live-skill="'+i+'"]');if(!btn)return;btn.style.setProperty("--charge",state.energy[i]/100);btn.querySelector("[data-energy]").textContent=Math.floor(state.energy[i])+"%";if(state.energy[i]>=100&&!btn.classList.contains("ready")){btn.disabled=false;btn.classList.add("ready");btn.querySelector("[data-energy]").textContent="جاهز";}});
+   if(t<1)requestAnimationFrame(draw);else{skillBox.removeEventListener("click",skillHandler);canvas.removeEventListener("pointerdown",canvasHandler);modal.close();resolve();}
   };requestAnimationFrame(draw);
  });
 }
