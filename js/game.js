@@ -823,7 +823,7 @@ async function runCampaignBattle(button){
   const begin=await db.rpc("begin_campaign_battle",{p_stage_no:Number(d.stage_no),p_units:p.units,p_front:p.fronts,p_back:p.backs});
   if(begin.error)throw begin.error;
   $("campaignBattleStatus").innerHTML='<div class="campaign-fight"><b>⚔️ '+esc(begin.data.enemy_name||"جيش العدو")+'</b><p>قوة جيشك '+fmt(begin.data.army_power)+' · القوة المطلوبة '+fmt(begin.data.required_power)+'</p><small>تتقدم الفيالق إلى ساحة القتال...</small></div>';
-  await playLiveBattle({...begin.data,heroes:[...p.fronts,...p.backs].map(id=>campaignHeroCache.find(h=>h.hero_id===id)).filter(Boolean)});
+  await playLiveBattle({...begin.data,units:p.units,heroes:[...p.fronts,...p.backs].map(id=>campaignHeroCache.find(h=>h.hero_id===id)).filter(Boolean)});
   const result=await db.rpc("resolve_campaign_battle");if(result.error)throw result.error;
   await refresh();const state=await db.rpc("get_campaign_state");if(state.error)throw state.error;campaignStateCache=state.data;
   renderCampaignScreen();
