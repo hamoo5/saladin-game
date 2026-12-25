@@ -407,12 +407,35 @@ function playLiveBattle(info={}){
   const modal=$("liveBattleModal"),canvas=$("liveBattleCanvas"),c=canvas.getContext("2d"),start=performance.now(),duration=6400;
   const blueMax=Math.max(1,Number(info.army_power||1000)),redMax=Math.max(1,Number(info.required_power||blueMax*.9));
   const heroes=(info.heroes||[]).filter(h=>h&&h.hero_id);
-  const skillKinds=heroes.map(h=>{const role=String(h.role||"");if(/طبيب|علاج|معالج|شفاء/.test(role))return {type:"heal",icon:"✚",label:"علاج ميداني"};if(h.category==="siege")return {type:"shield",icon:"🛡",label:"درع الصفوف"};if(h.category==="ranged")return {type:"strike",icon:"🏹",label:"وابل السهام"};return {type:"strike",icon:"⚔",label:"ضربة جماعية"};});
+  const skillKinds=heroes.map(h=>{if(["asad_al_din","turanshah","farrokh_shah","shah_shahin","saif_al_din","taqi","saladin"].includes(h.hero_id))return {type:"strike",icon:"⚔",label:"ضربة جماعية"};if(["muzaffar_al_din","imad_al_din","isma_din"].includes(h.hero_id))return {type:"shield",icon:"🛡",label:"درع الصفوف"};return {type:"heal",icon:"✚",label:"دعم وإمداد"};});
   const state={used:heroes.map(()=>false),energy:heroes.map(()=>0),blueBonus:0,redDamage:0,flashUntil:0,flashType:"",flashLabel:""};
   const skillBox=$("liveBattleSkills");
   skillBox.innerHTML=heroes.length?heroes.map((h,i)=>{const kind=skillKinds[i],skill=(heroSkillNames[h.hero_id]||[])[0]||kind.label;return '<button type="button" class="live-skill" data-live-skill="'+i+'" disabled aria-label="مهارة '+esc(h.name)+'"><span class="skill-icon">'+kind.icon+'</span><span class="skill-copy"><b>'+esc(h.name)+'</b><small>'+esc(skill)+' · '+kind.label+'</small></span><span class="skill-energy" data-energy="'+i+'">0%</span></button>';}).join(""):'<div style="color:#e7d5a7;font-size:11px;padding:5px">لم يتم اختيار أبطال لهذه المعركة</div>';
   modal.showModal();
-  const skillHandler=e=>{const btn=e.target.closest("[data-live-skill]");if(!btn)return;const i=Number(btn.dataset.liveSkill),kind=skillKinds[i];if(!kind||state.used[i]||state.energy[i]<100)return;state.used[i]=true;btn.disabled=true;btn.classList.remove("ready");btn.querySelector(".skill-energy").textContent="تم";if(kind.type==="strike")state.redDamage=Math.min(.62,state.redDamage+.22);else if(kind.type==="shield")state.blueBonus=Math.min(.35,state.blueBonus+.18);else state.blueBonus=Math.min(.42,state.blueBonus+.23);state.flashUntil=performance.now()+950;state.flashType=kind.type;state.flashLabel=kind.label+" · "+String(heroes[i].name||"البطل");$("liveBattleStatus").textContent="✨ أطلق "+heroes[i].name+" مهارته: "+kind.label;canvas.classList.remove("skill-shake");void canvas.offsetWidth;canvas.classList.add("skill-shake");setTimeout(()=>canvas.classList.remove("skill-shake"),460);};
+  const skillHandler=async e=>{
+   const btn=e.target.closest("[data-live-skill]");if(!btn)return;
+   const i=Number(btn.dataset.liveSkill),kind=skillKinds[i],hero=heroes[i];
+   if(!kind||!hero||state.used[i]||state.energy[i]<100||btn.dataset.pending==="1")return;
+   btn.dataset.pending="1";btn.disabled=true;btn.querySelector(".skill-energy").textContent="جارٍ...";
+   try{
+    const activation=await db.rpc("activate_campaign_hero_skill",{p_hero_id:hero.hero_id});
+    if(activation.error)throw activation.error;
+    const effect=activation.data||{};
+    if(!effect.success)throw new Error("لم يؤكد الخادم تفعيل المهارة");
+    state.used[i]=true;btn.classList.remove("ready");btn.querySelector(".skill-energy").textContent="تم";
+    const actualType=effect.effect_type||kind.type;
+    if(actualType==="strike")state.redDamage=Math.min(.72,state.redDamage+Number(effect.attack_bonus||0)*1.65);
+    else if(actualType==="shield")state.blueBonus=Math.min(.42,state.blueBonus+Number(effect.defense_bonus||0));
+    else state.blueBonus=Math.min(.48,state.blueBonus+Number(effect.support_bonus||0)*1.25);
+    state.flashUntil=performance.now()+1100;state.flashType=actualType;state.flashLabel=kind.label+" · "+String(hero.name||"البطل");
+    $("liveBattleStatus").textContent="✨ تم تفعيل مهارة "+hero.name+" واعتماد تأثيرها في نتيجة المعركة";
+    canvas.classList.remove("skill-shake");void canvas.offsetWidth;canvas.classList.add("skill-shake");
+    setTimeout(()=>canvas.classList.remove("skill-shake"),460);
+   }catch(error){
+    btn.dataset.pending="";btn.disabled=false;btn.querySelector(".skill-energy").textContent="إعادة";
+    $("liveBattleStatus").textContent="تعذر اعتماد المهارة: "+(error.message||"تحقق من الاتصال وحاول مجدداً");
+   }
+  };
   skillBox.addEventListener("click",skillHandler);
   const draw=now=>{
    const elapsed=now-start,t=Math.min(1,elapsed/duration),w=900,h=460;c.clearRect(0,0,w,h);
