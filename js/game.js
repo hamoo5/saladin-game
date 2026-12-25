@@ -650,7 +650,7 @@ async function openWarBuildingUpgrade(id){
  const b=(warCouncilCache.buildings||[]).find(x=>x.building_id===id);if(!b)throw new Error("بيانات المبنى غير متاحة");
  $("buildingTitle").innerHTML=warIcon(b.icon||"shield")+" "+esc(b.name);
  $("buildingInfo").textContent=b.description+" · المستوى "+fmt(b.level)+" / "+fmt(b.max_level);
- $("buildingActions").innerHTML='<div class="beast-card"><div>'+warIcon(b.icon||"shield")+'</div><div><h3>'+esc(b.name)+'</h3><p>المستوى الحالي '+fmt(b.level)+' · الحد الأقصى '+fmt(b.max_level)+'</p><p>التطوير يستهلك ذهباً وقمحاً وخشباً وحديداً، ويتطلب أن يكون مستوى القصر مناسباً.</p><div class="beast-upgrades"><button class="btn gold" data-upgrade-advanced="'+id+'" '+(b.level>=b.max_level?'disabled':'')+'>ترقية المبنى</button></div></div></div>';
+ $("buildingActions").innerHTML='<div class="beast-card"><div>'+warIcon(b.icon||"shield")+'</div><div><h3>'+esc(b.name)+'</h3><p>المستوى الحالي '+fmt(b.level)+' · الحد الأقصى '+fmt(b.max_level)+'</p><p>التطوير يستهلك ذهباً وقمحاً وخشباً وحديداً'+(id==="quarry"?' وحجراً من مخزون المحجر':'')+'، ويتطلب أن يكون مستوى القصر مناسباً.</p><div class="beast-upgrades"><button class="btn gold" data-upgrade-advanced="'+id+'" '+(b.level>=b.max_level?'disabled':'')+'>ترقية المبنى</button></div></div></div>';
  showAnimatedModal($("buildingModal"));
 }
 
