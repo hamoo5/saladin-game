@@ -460,6 +460,7 @@ function playLiveBattle(info={}){
    }
    if(p.x<450&&p.y>210){const nearest=unitDefs.map(u=>({u,d:Math.hypot(p.x-state.units[u.id].x,p.y-state.units[u.id].y)})).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<105){state.selectedUnit=nearest.u.id;skillBox.querySelectorAll("[data-battle-unit]").forEach(x=>x.classList.toggle("active",x.dataset.battleUnit===state.selectedUnit));$("liveBattleStatus").textContent="تم تحديد "+nearest.u.name+"؛ المس وجهتها.";return;}}
    const selected=state.units[state.selectedUnit];selected.tx=Math.max(35,Math.min(420,p.x));selected.ty=Math.max(210,Math.min(430,p.y));selected.commandUntil=performance.now()+1300;
+   db.rpc("record_campaign_tactical_order",{p_unit:state.selectedUnit,p_target:{x:Math.round(selected.tx),y:Math.round(selected.ty)}}).then(r=>{if(r.error)console.warn("tactical order",r.error);else $("liveBattleStatus").textContent="تم اعتماد الأمر التكتيكي · تأثيره على قوة المعركة +"+Math.round(Number(r.data?.tactical_bonus||0)*100)+"%";}).catch(err=>console.warn("tactical order",err));
    $("liveBattleStatus").textContent="أوامر جديدة: "+unitDefs.find(x=>x.id===state.selectedUnit).name+" تتحرك إلى الإحداثيات المحددة.";
   };
   skillBox.addEventListener("click",skillHandler);canvas.addEventListener("pointerdown",canvasHandler);
