@@ -415,7 +415,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
 
 function startCanvas(){if(rafStarted)return;rafStarted=true;cityLoop();const loop=()=>{frame++;drawScene();drawBossArena();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 function playLiveBattle(info={}){
- return new Promise(resolve=>{
+ return new Promise((resolve,reject)=>{
   const modal=$("liveBattleModal"),host=$("battleGame"),skillBox=$("liveBattleSkills"),heroes=(info.heroes||[]).filter(h=>h&&h.hero_id);
   const skillKinds=heroes.map(h=>{if(["asad_al_din","turanshah","farrokh_shah","shah_shahin","saif_al_din","taqi","saladin"].includes(h.hero_id))return {type:"strike",icon:"🏹",label:"وابل سهام ناري"};if(["muzaffar_al_din","imad_al_din","isma_din"].includes(h.hero_id))return {type:"shield",icon:"🛡",label:"درع حماية"};return {type:"support",icon:"🐎",label:"هجمة فرسان كاسحة"};});
   const defs=[{id:"infantry",name:"المشاة",icon:"🛡",x:170,y:315},{id:"cavalry",name:"الفرسان",icon:"🐎",x:115,y:390},{id:"archers",name:"الرماة",icon:"🏹",x:125,y:245}];
@@ -433,7 +433,7 @@ function playLiveBattle(info={}){
   class CampaignScene extends Phaser.Scene{
    constructor(){super({key:"CampaignBattle"});}
    create(){
-    state.scene=this;state.started=this.time.now;this.bg=this.add.graphics();this.world=this.add.graphics();this.fx=this.add.graphics();
+    state.scene=this;state.started=this.time.now;this.bg=this.add.graphics();this.world=this.add.graphics();this.fx=this.add.graphics();this.battalionLabels={};[...defs.map(x=>x.id),...enemyDefs.map(x=>x.id)].forEach(id=>{this.battalionLabels[id]=this.add.text(0,0,"",{fontFamily:"Tahoma",fontSize:"10px",fontStyle:"bold",color:"#1a2430",backgroundColor:"#fff1d1",padding:{x:4,y:2}}).setOrigin(.5).setDepth(3);});
     this.labels=this.add.text(450,34,"جيش صلاح الدين  ⚔  معركة تحرير الحصن",{fontFamily:"Tahoma,Arial",fontSize:"20px",fontStyle:"bold",color:"#ffe7a0",stroke:"#271b12",strokeThickness:4}).setOrigin(.5);
     this.hud=this.add.text(450,65,"المس الكتائب لتوجيهها",{fontFamily:"Tahoma,Arial",fontSize:"13px",color:"#fff4d4",stroke:"#261b13",strokeThickness:3}).setOrigin(.5);
     this.input.on("pointerdown",p=>this.handleBattlePointer(p));
@@ -480,7 +480,7 @@ function playLiveBattle(info={}){
     g.lineStyle(selected?4:2,selected?0xffdf76:light,selected?1:.8);g.strokeRoundedRect(u.x-42,u.y-36,84,62,10);
     g.fillStyle(0x111820,.85);g.fillRoundedRect(u.x-36,u.y-51,72,7,4);g.fillStyle(color,1);g.fillRoundedRect(u.x-35,u.y-50,70*Math.max(0,u.hp),5,3);
     g.fillStyle(0xfff1d1,1);g.fillRoundedRect(u.x-28,u.y-69,56,17,5);
-    const name=u.name||({infantry:"المشاة",cavalry:"الفرسان",archers:"الرماة"}[u.id]||"العدو");this.add.text(u.x,u.y-67,name,{fontFamily:"Tahoma",fontSize:"10px",fontStyle:"bold",color:"#1a2430"}).setOrigin(.5).setDepth(3).setAlpha(.96).setData("battalionLabel",true);
+    const name=u.name||({infantry:"المشاة",cavalry:"الفرسان",archers:"الرماة"}[u.id]||"العدو");const label=this.battalionLabels[u.id];if(label){label.setPosition(u.x,u.y-67).setText(name).setVisible(true);}
    }
   }
   const onSkill=async e=>{
@@ -499,7 +499,7 @@ function playLiveBattle(info={}){
   try{
    if(!window.Phaser)throw new Error("تعذر تحميل Phaser.js من CDN");
    game=new Phaser.Game({type:Phaser.AUTO,parent:host,width:900,height:460,backgroundColor:"#6b5036",transparent:false,render:{antialias:true,pixelArt:false},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},fps:{target:60,forceSetTimeOut:false},scene:[CampaignScene]});
-  }catch(err){skillBox.removeEventListener("click",onSkill);modal.close();resolve();return;}
+  }catch(err){skillBox.removeEventListener("click",onSkill);modal.close();reject(err);return;}
   finishTimer=setTimeout(()=>{if(state.done)return;state.done=true;skillBox.removeEventListener("click",onSkill);if(game){game.destroy(true);game=null;}host.classList.remove("phaser-active");modal.close();resolve({orders:state.orders,blueBonus:state.blueBonus,redDamage:state.redDamage});},24000);
   modal.addEventListener("close",()=>{if(state.done)return;state.done=true;clearTimeout(finishTimer);skillBox.removeEventListener("click",onSkill);if(game){game.destroy(true);game=null;}host.classList.remove("phaser-active");resolve({orders:state.orders,blueBonus:state.blueBonus,redDamage:state.redDamage});},{once:true});
  });
